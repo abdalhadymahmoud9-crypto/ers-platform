@@ -239,10 +239,7 @@ ST.lesson = (params) => {
   return `${sHead(isNew ? 'حصة جديدة' : 'تعديل حصة', esc(c.title) + (isNew ? '' : ' • ' + esc(v.dur || '')), `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
     <div class="card card-pad">
       <label class="fld"><span>عنوان الحصة *</span><input class="input" id="lesTitle" value="${esc(title)}" placeholder="مثال: المتغيرات والأنواع"></label>
-      <div class="row" style="gap:12px;flex-wrap:wrap">
-        <label class="fld" style="flex:1;min-width:150px"><span>المدة</span><input class="input" id="lesDur" value="${esc(v.dur || '')}" placeholder="12 دقيقة"></label>
-        <label class="fld" style="flex:1;min-width:150px"><span>ترتيب الحصة</span><input class="input mono" id="lesPos" inputmode="numeric" value="${v.position == null ? '' : v.position}" placeholder="1"></label>
-      </div>
+      <label class="fld"><span>المدة</span><input class="input" id="lesDur" value="${esc(v.dur || '')}" placeholder="12 دقيقة"></label>
       <label class="fld"><span>وصف قصير (سطر واحد بيظهر تحت العنوان)</span><input class="input" id="lesSummary" value="${esc(v.summary || '')}"></label>
       <label class="fld"><span>شرح الحصة</span><textarea class="input" id="lesBody" style="min-height:220px" placeholder="اكتب الشرح هنا. سيب سطر فاضي بين كل فقرة.">${esc(v.body || '')}</textarea></label>
       <label class="fld"><span>كود المثال (اختياري)</span><textarea class="input mono" id="lesCode" style="min-height:120px" placeholder="print(&quot;أهلاً&quot;)">${esc(v.code || '')}</textarea></label>
@@ -423,8 +420,11 @@ function renderStaff() {
       video: $('#lesVideo').value.trim(),
       published: $('#lesPub').checked
     };
-    const posRaw = $('#lesPos').value.trim();
-    if (posRaw !== '' && !isNaN(Number(posRaw))) payload.position = Number(posRaw);
+    /* الترتيب بيتحدد تلقائي: آخر حصة في الكورس + ١ (مفيش حقل يدوي) */
+    if (!lessonId) {
+      const posList = staffLessonsOf(courseId).map((l) => Number(l.position) || 0);
+      payload.position = posList.length ? Math.max.apply(null, posList) + 1 : 1;
+    }
     const r = await api(lessonId ? '/lessons/update' : '/lessons', { body: payload });
     toast(lessonId ? 'تم حفظ التعديلات' : 'اتضافت الحصة');
     await loadStaffLessons(true);

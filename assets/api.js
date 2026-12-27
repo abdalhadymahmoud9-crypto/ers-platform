@@ -242,7 +242,8 @@ function applyServerLessons() {
     if (!c) return;
     const list = (LESSONS[courseId] || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0));
     const unitId = (list[0] && list[0].unitId) || 'server';
-    c.units = (c.units || []).filter((u) => u.id !== unitId);
+    /* نشيل أي وحدة جاية من السيرفر قبل كده (بالعلامة مش بالـid) عشان المسح ما يسيبش أثر */
+    c.units = (c.units || []).filter((u) => !u.server && u.id !== unitId);
     if (!list.length) return;
     const lessons = list.filter((l) => l.published !== false).map((l) => ({
       id: l.lessonId,
@@ -256,7 +257,7 @@ function applyServerLessons() {
       quiz: [],
       server: true
     }));
-    if (lessons.length) c.units = c.units.concat([{ id: unitId, title: 'دروس الكورس', lessons }]);
+    if (lessons.length) c.units = c.units.concat([{ id: unitId, title: 'دروس الكورس', server: true, lessons }]);
   });
 }
 
