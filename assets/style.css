@@ -1,5 +1,5 @@
 /* ============ bug — design tokens ============ */
-:root {--bg: #FDF4F8; --bg-2: #FBEAF2; --surface: #FFFFFF; --surface-2: #FFF8FB; --surface-3: #FDEFF5; --ink: #2A0D1B; --ink-2: #6E4A5C; --ink-3: #9A7A8A; --line: #F1DDE7; --line-strong: #E8CBDA; --line-2: #F7E9F0; --primary: #E82B80; --primary-2: #C21F6A; --primary-soft: #FCE3EE; --on-primary: #FFFFFF; --ok: #0E8A5F; --ok-soft: #E3F7EE; --warn: #B45309; --warn-soft: #FEF3E2; --code-bg: #1B0710; --code-ink: #FDEFF5; --shadow-sm: 0 1px 2px rgba(42, 13, 27, .05); --shadow: 0 1px 2px rgba(42, 13, 27, .04), 0 14px 34px -18px rgba(42, 13, 27, .28); --radius: 18px; --radius-sm: 12px; --maxw: 1240px; --font: 'Almarai', 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* ---- type scale (واحد لكل الصفحات) ---- */
+:root {--bg: #FDF4F8; --bg-2: #FBEAF2; --surface: #FFFFFF; --surface-2: #FFF8FB; --surface-3: #FDEFF5; --ink: #2A0D1B; --ink-2: #6E4A5C; --ink-3: #7A5566; --line: #F1DDE7; --line-strong: #E8CBDA; --line-2: #F7E9F0; --primary: #E82B80; --primary-2: #C21F6A; --primary-soft: #FCE3EE; --on-primary: #FFFFFF; --ok: #0E8A5F; --ok-soft: #E3F7EE; --warn: #B45309; --warn-soft: #FEF3E2; --code-bg: #1B0710; --code-ink: #FDEFF5; --shadow-sm: 0 1px 2px rgba(42, 13, 27, .05); --shadow: 0 1px 2px rgba(42, 13, 27, .04), 0 14px 34px -18px rgba(42, 13, 27, .28); --radius: 18px; --radius-sm: 12px; --maxw: 1240px; --font: 'Almarai', 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* ---- type scale (واحد لكل الصفحات) ---- */
   /* ---- type scale: 8 steps ---- */
   --t-xs: 12px;  --t-xs-lh: 18px;
   --t-sm: 14px;  --t-sm-lh: 21px;
@@ -127,9 +127,9 @@ img {max-width: 100%; display: block}
 .codewin-foot .out {font-size: 12px; color: #E7C7D6; background: rgba(255, 255, 255, .05); padding: 8px 12px; border-radius: 9px; flex: 1; direction: ltr; text-align: left; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px}
 .codewin-foot .btn {padding: 8px 16px; font-size: 12px; border-radius: 9px; line-height: 18px}
 
-.split-course {grid-template-columns: 308px minmax(0, 1fr); gap: 24px; align-items: start}
+.split-course {grid-template-columns: minmax(0, 1fr) 308px; gap: 24px; align-items: start}
 .split-wide {grid-template-columns: 1.1fr .9fr; gap: 16px; align-items: start}
-.course-aside {position: sticky; top: calc(var(--head-h) + var(--s-4)); order: -1}
+.course-aside {position: sticky; top: calc(var(--head-h) + var(--s-4))}
 @media (max-width: 900px) {
   .split-course, .split-wide {grid-template-columns: minmax(0, 1fr)}
   .course-aside {position: static; order: 0; top: auto}
@@ -294,6 +294,23 @@ table.table {width: 100%; border-collapse: collapse; min-width: 560px}
 .intro-skip {position: absolute; bottom: 30px; color: #9C7C8C; font-size: 12px; line-height: 18px}
 
 /* ============ responsive ============ */
+@media (max-width: 1040px) {
+  .nav-links {
+    display: none; position: absolute; top: 66px; inset-inline: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    flex-direction: column; align-items: stretch; padding: 12px; gap: 4px;
+    box-shadow: var(--shadow); z-index: 70;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 12px 16px; border-radius: 12px; }
+  .nav-toggle { display: grid; }
+  .nav-actions .btn-login, .nav-actions .btn-join { display: none; }
+  .nav-mobile-only { display: flex !important; }
+  .nav { flex-wrap: nowrap; min-width: 0; }
+}
+.tag, .badge, .eyebrow { color: #A81250; }
+.chip.active { background: #C21F6A; border-color: #C21F6A; }
+
 @media (max-width: 1080px) {
   .hero-grid {grid-template-columns: 1fr; gap: 24px}
   .hero p.lead {max-width: none}
@@ -302,7 +319,7 @@ table.table {width: 100%; border-collapse: collapse; min-width: 560px}
 
 @media (max-width: 900px) {
   .dash {grid-template-columns: minmax(0, 1fr)}
-  .dash-side {position: static; order: -1; overflow-x: auto}
+  .dash-side {position: static; order: -1; overflow-x: auto; padding-inline: 4px; scroll-padding-inline: 12px; -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(to left, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%)}
   .side-nav {flex-direction: row; gap: 8px}
   .side-nav a {white-space: nowrap; padding: 8px 12px}
   .lesson-grid {grid-template-columns: minmax(0, 1fr)}
@@ -549,3 +566,5 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
   .pass-toggle { width: 44px; height: 44px; }
   .footer-links { gap: var(--s-3); }
 }
+
+#app .center svg.ers-badge {width: 84px; height: 84px}

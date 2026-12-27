@@ -243,7 +243,7 @@ VIEWS.course = ([id]) => {
           </div>
 
           <h2 class="section-title" style="margin:24px 0 16px">محتوى الكورس</h2>
-          ${open || `<div class="card card-pad"><p class="small muted">مفيش دروس متنزّلة في الكورس ده لسه — أول ما المدرسة تبعت المحتوى هتلاقيه هنا.</p></div>`}
+          ${open || `<div class="card">${emptyState({ icon: 'play', title: 'الدروس هتتنزّل قريب', sub: 'منهج الترم التاني لسه بيتحضّر. أول ما م. رحمة تنزّل أول حصة هتلاقيها هنا، وهتوصلك رسالة في «الرسائل».', action: '<a class="btn btn-outline" href="/messages">شوف الرسائل</a>' })}</div>`}
         </div>
 
         <aside class="card card-pad course-aside">
@@ -633,7 +633,7 @@ VIEWS.welcome = () => {
 /* ---------------- 404 ---------------- */
 VIEWS.notfound = () => ({
   main: `<section class="section"><div class="wrap center">
-    <div style="color:var(--primary);width:64px;margin:0 auto 12px">${bugSVG()}</div>
+    <div style="width:84px;margin:0 auto 16px">${ersBadge()}</div>
     <h1>الصفحة مش موجودة</h1>
     <p class="muted" style="margin-top:8px">يمكن اللينك قديم أو مكتوب غلط.</p>
     <a class="btn btn-primary" style="margin-top:16px" href="/">ارجع للرئيسية</a>

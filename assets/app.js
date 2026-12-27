@@ -65,7 +65,7 @@ const NAV = [
 ];
 
 function headerHTML(active) {
-  const user = state.user;
+  const user = (typeof AUTH !== 'undefined' && AUTH.user()) || null;
   return `<header class="site-head"><div class="wrap"><nav class="nav">
     ${logo()}
     <div class="nav-links" id="navLinks">
@@ -82,7 +82,7 @@ function headerHTML(active) {
       <a class="icon-btn nav-extra" href="/search" aria-label="بحث">${ICON.search}</a>
       <a class="icon-btn nav-extra" href="/store" aria-label="السلة" style="position:relative">${ICON.cart}${state.cart.length ? `<span style="position:absolute;top:-4px;inset-inline-start:-4px;background:var(--primary);color:#fff;font-size:12px;font-weight:800;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center">${state.cart.length}</span>` : ''}</a>
       ${user
-        ? `<a class="btn btn-primary btn-login" href="/dashboard">${esc(user.name.split(' ')[0])}</a>
+        ? `<a class="btn btn-primary btn-login" href="/dashboard">حسابي</a>
            <button class="icon-btn" id="logoutBtn" aria-label="خروج">${ICON.logout}</button>`
         : `<a class="btn btn-outline btn-login" href="/login">تسجيل الدخول</a>
            <a class="btn btn-primary btn-join" href="/signup">ابدأ مجانًا</a>`}
@@ -234,7 +234,8 @@ const SEO = {
   welcome: ['كمّل بياناتك — E.RS', 'كمّل بياناتك الدراسية على منصة E.RS.'],
   login: ['تسجيل الدخول — E.RS', 'دخول الطلبة والمدرسين على منصة E.RS.'],
   search: ['البحث — E.RS', 'دوّر على كورس أو درس في منصة E.RS.'],
-  terms: ['تواصل معنا — E.RS', 'بيانات التواصل مع أكاديمية E.RS.'],
+  terms: ['الشروط والأحكام — E.RS', 'شروط استخدام منصة E.RS.'],
+  contact: ['تواصل معنا — E.RS', 'بيانات التواصل مع أكاديمية E.RS.'],
   privacy: ['سياسة الخصوصية — E.RS', 'إيه البيانات اللي منصة E.RS بتجمعها، وليه، ومين بيشوفها، وإزاي تطلب مسح حسابك.'],
   live: ['البث المباشر — E.RS', 'حصص مباشرة وأسئلة مع المدرسة.'],
   playground: ['ساحة الكود — E.RS', 'اكتب كود بايثون وشغّله في المتصفح من غير تثبيت.'],
@@ -242,7 +243,17 @@ const SEO = {
   community: ['المجتمع — E.RS', 'أسئلة ومشاريع طلبة E.RS.'],
   messages: ['الرسائل — E.RS', 'رسايل إدارة E.RS ليك.'],
   store: ['المتجر — E.RS', 'كتب ومذكرات وكروت تفعيل.'],
-  notfound: ['الصفحة مش موجودة — E.RS', 'الصفحة اللي بتدور عليها مش موجودة على منصة E.RS.']
+  notfound: ['الصفحة مش موجودة — E.RS', 'الصفحة اللي بتدور عليها مش موجودة على منصة E.RS.'],
+  dashboard: ['لوحتي — E.RS', 'تقدّمك، كورساتك، وحصتك الجاية في منصة E.RS.'],
+  'my-courses': ['كورساتي — E.RS', 'كل الكورسات اللي انت مشترك فيها على منصة E.RS.'],
+  results: ['نتائجي — E.RS', 'درجاتك في امتحانات منصة E.RS.'],
+  bookings: ['حجوزاتي — E.RS', 'حصصك الفردية مع المدرسة.'],
+  downloads: ['التحميلات — E.RS', 'المذكرات والملفات اللي نزّلتها من منصة E.RS.'],
+  notes: ['مذكراتي — E.RS', 'مذكراتك الشخصية على منصة E.RS.'],
+  invoices: ['الفواتير — E.RS', 'سجل مدفوعاتك على منصة E.RS.'],
+  library: ['المكتبة — E.RS', 'كتب ومذكرات تقدر تذاكر منها.'],
+  grades: ['المسارات — E.RS', 'اختار سنتك الدراسية وشوف كورساتك.'],
+  activate: ['كود التفعيل — E.RS', 'فعّل كورسك بكود الاشتراك.'],
 };
 function setMeta(attr, key, val) {
   let m = document.head.querySelector('meta[' + attr + '="' + key + '"]');
@@ -290,7 +301,12 @@ function render() {
     return;
   }
   if (['teacher', 'admin', 'school'].indexOf(r.name) > -1) { location.replace('/staff/'); return; }
-  if (r.name === 'welcome' && !(typeof AUTH !== 'undefined' && AUTH.token())) { go('/login'); return; }
+  /* كل صفحات الطالب محتاجة جلسة — أي حد مش مسجل يتحوّل على الدخول */
+  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground'];
+  if (NEEDS_AUTH.indexOf(r.name) > -1 && !(typeof AUTH !== 'undefined' && AUTH.token())) {
+    location.replace('/login?next=' + encodeURIComponent('/' + r.name));
+    return;
+  }
   state.route = r;
   setSeo(r);
   const view = VIEWS[r.name] || VIEWS.notfound;

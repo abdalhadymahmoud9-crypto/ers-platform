@@ -9,12 +9,24 @@ function findLesson(courseId, lessonId) {
     const l = u.lessons.find((x) => x.id === lessonId);
     if (l) return { course: c, unit: u, unitIndex: ui, lesson: l };
   }
-  const u = c.units[0];
-  return { course: c, unit: u, unitIndex: 0, lesson: u.lessons[0] };
+  return null;
 }
 
 VIEWS.lesson = ([courseId, lessonId]) => {
-  const { course: c, unit, unitIndex, lesson } = findLesson(courseId, lessonId);
+  const found = findLesson(courseId, lessonId);
+  if (!found) {
+    const cc = courseById(courseId);
+    return {
+      main: `<section class="section"><div class="wrap">${cc ? `<div class="crumb"><a href="/courses">الكورسات</a> / <a href="/course/${cc.id}">${esc(cc.title)}</a></div>` : ''}
+        <div class="card card-pad center" style="padding:44px 20px">
+          <div style="width:64px;margin:0 auto 12px">${ICON.play}</div>
+          <h1>الحصة مش موجودة</h1>
+          <p class="muted" style="margin-top:8px">يمكن اللينك قديم، أو الحصة اتشالت. شوف محتوى الكورس من هنا.</p>
+          <a class="btn btn-primary" style="margin-top:16px" href="${cc ? '/course/' + cc.id : '/courses'}">${cc ? 'ارجع للكورس' : 'شوف الكورسات'}</a>
+        </div></div></section>`
+    };
+  }
+  const { course: c, unit, unitIndex, lesson } = found;
   const isDone = state.done.includes(c.id + ':' + lesson.id);
   const all = allLessons(c);
   const idx = all.findIndex((l) => l.id === lesson.id);

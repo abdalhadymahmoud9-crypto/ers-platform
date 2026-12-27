@@ -34,9 +34,9 @@ VIEWS.dashboard = () => {
       </div>
 
       <div class="grid grid-3" style="margin-top:16px">
-        <div class="stat"><div class="label">الكورسات</div><div class="value">${ar(mine.length)}</div></div>
-        <div class="stat"><div class="label">الدروس المخلّصة</div><div class="value">${ar(doneCount)}</div></div>
-        <div class="stat"><div class="label">متوسط الدرجات</div><div class="value">${ar(0)}<small>٪</small></div></div>
+        <div class="stat"><div class="label">الكورسات</div><div class="value">${mine.length}</div></div>
+        <div class="stat"><div class="label">الدروس المخلّصة</div><div class="value">${doneCount}</div></div>
+        <div class="stat"><div class="label">متوسط الدرجات</div><div class="value">0<small>٪</small></div></div>
       </div>
 
       <div class="card card-pad" style="margin-top:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
@@ -150,7 +150,7 @@ VIEWS.results = () => {
       </div>
 
       <div class="grid grid-3" style="margin-top:16px">
-        <div class="stat"><div class="label">متوسط الدرجات</div><div class="value">${ar(0)}<small>٪</small></div></div>
+        <div class="stat"><div class="label">متوسط الدرجات</div><div class="value">0<small>٪</small></div></div>
         <div class="stat"><div class="label">امتحانات خلصتها</div><div class="value">${ar(14)}</div></div>
         <div class="stat"><div class="label">أعلى درجة</div><div class="value">${ar(98)}</div></div>
       </div>
@@ -310,9 +310,9 @@ VIEWS.store = () => ({
 /* ---------------- activate ---------------- */
 VIEWS.activate = () => ({
   main: dashShell('activate', `
-    <div style="margin-bottom:16px"><h1>كود التفعيل</h1><p class="small muted">ادخل الكود اللي جالك مع كارت الاشتراك لفتح الكورس.</p></div>
+    <div style="margin-bottom:16px"><h1>كود التفعيل</h1><p class="small muted">ادخل الكود اللي على كارت الاشتراك لفتح الكورس.</p></div>
     <div class="card card-pad" style="max-width:560px">
-      <div class="field"><label>كود التفعيل</label><input class="input mono" id="code" placeholder="BUG-XXXX-XXXX" style="text-align:center;letter-spacing:2px;font-size:18px"></div>
+      <div class="field"><label>كود التفعيل</label><input class="input mono" id="code" placeholder="ERS-XXXX-XXXX" style="text-align:center;letter-spacing:2px;font-size:18px"></div>
       <button class="btn btn-primary btn-block btn-lg" id="actBtn">تفعيل الكود</button>
       <p class="form-note center" style="margin-top:12px">الكود بيجي من الدعم أو مع كارت الاشتراك.</p>
     </div>
