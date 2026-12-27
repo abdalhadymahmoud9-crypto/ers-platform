@@ -1,0 +1,8 @@
+name = "bug-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bug-db"
+database_id = "32df1953-9164-4921-806c-e604a8c183a2"

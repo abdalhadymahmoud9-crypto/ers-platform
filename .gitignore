@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+dist/
+*.zip
+.cf-token
+.DS_Store
