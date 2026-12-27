@@ -40,6 +40,7 @@ let SENT = null;       /* رسايل الإدارة المرسلة */
 let CODES = null;      /* null = still loading from the server */
 let STUDENTS = null;   /* real students, from the server */
 let SETTINGS = null;
+let LESSON_EDITS = null; /* تعديلات الحصص المحفوظة على السيرفر */
 
 async function loadSent() {
   const r = await api('/admin/messages');
@@ -70,6 +71,18 @@ function staffCourses() {
   return staffRole() === 'teacher' ? COURSES.filter((c) => c.teacher === STAFF_TEACHER) : COURSES;
 }
 function staffLessonCount() { return staffCourses().reduce((a, c) => a + allLessons(c).length, 0); }
+
+/* تعديلات الحصص بتيجي من السيرفر، مش من المتصفح */
+async function loadLessonEdits() {
+  if (LESSON_EDITS) return LESSON_EDITS;
+  const r = await api('/lesson-edits', { keepSession: true });
+  const map = {};
+  (r.edits || []).forEach((e) => {
+    map[e.course_id + ':' + e.lesson_id] = { title: e.title || '', dur: e.dur || '', desc: e.description || '' };
+  });
+  LESSON_EDITS = map;
+  return map;
+}
 
 function staffHeader() {
   const role = staffRole();
@@ -182,7 +195,7 @@ ST.lesson = (params) => {
   const l = allLessons(c).find((x) => x.id === params[2]) || allLessons(c)[0];
   if (!c || !l) return `${sHead('تعديل حصة', 'مفيش حصص في الكورس ده لسه.', `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
     <div class="card card-pad muted">أول ما دروس الكورس تتنزّل، هتظهر هنا للتعديل.</div>`;
-  const edits = LS.get('lessonEdits', {});
+  const edits = LESSON_EDITS || {};
   const saved = edits[c.id + ':' + l.id] || {};
   return `${sHead('تعديل حصة', esc(c.title) + ' • ' + esc(l.dur), `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
     <div class="lesson-body">
@@ -192,7 +205,7 @@ ST.lesson = (params) => {
         <label class="fld"><span>المدة</span><input class="input" id="lesDur" value="${esc(saved.dur || l.dur)}"></label>
         <label class="fld"><span>الوصف</span><textarea class="input" id="lesDesc" style="min-height:110px">${esc(saved.desc || l.summary || '')}</textarea></label>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="lesSave">حفظ</button><a class="btn btn-soft" href="/#/lesson/${c.id}/${l.id}">معاينة</a></div>
-        <p class="tiny muted" style="margin-top:12px">الحفظ على الجهاز ده في النسخة التجريبية.</p>
+        <p class="tiny muted" style="margin-top:12px">الحفظ بيتم على سيرفر المنصة مباشرة.</p>
       </div>
     </div>`;
 };
@@ -337,6 +350,7 @@ function renderStaff() {
   if (sec === 'settings' && SETTINGS === null) { loadSettings().then(renderStaff); }
   if (sec === 'students' && STUDENTS === null) { loadStudents().then(renderStaff); }
   if (sec === 'messages' && SENT === null) { loadSent().then(renderStaff); }
+  if ((sec === 'lessons' || sec === 'lesson') && LESSON_EDITS === null) { loadLessonEdits().then(renderStaff); }
   if (sec === 'messages' && STUDENTS === null) { loadStudents().then(renderStaff); }
   const fn = ST[sec] || ST.overview;
   $('#stMain').innerHTML = fn(parts);
@@ -354,7 +368,10 @@ function renderStaff() {
     } });
     save.disabled = false;
     if (r.error) { toast(r.error); return; }
-    toast('تم الحفظ على السيرفر — هيظهر لكل الطلبة');
+    const key = (parts[1] || '') + ':' + (parts[2] || '');
+    LESSON_EDITS = LESSON_EDITS || {};
+    LESSON_EDITS[key] = { title: $('#lesTitle').value.trim(), dur: $('#lesDur').value.trim(), desc: $('#lesDesc').value.trim() };
+    toast('تم حفظ تعديلات الحصة');
   };
   $$('[data-del-student]').forEach((b) => b.onclick = async () => {
     const id = b.dataset.delStudent;
