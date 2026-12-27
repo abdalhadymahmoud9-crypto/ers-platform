@@ -218,6 +218,10 @@ ST.lessons = () => {
   }).join('');
   return `${sHead('الحصص', ar(total) + ' حصة في كورساتك.', '')}
     ${courseCards || `<div class="card card-pad muted">مفيش كورسات مربوطة بحسابك.</div>`}`;
+};
+
+ST.lesson = (params) => {
+  const c = courseById(params[1]) || staffCourses()[0];
   const isNew = !params[2] || params[2] === 'new';
   const srv = !isNew ? staffLessonsOf(c.id).filter((l) => l.lessonId === params[2])[0] : null;
   const stat = !isNew ? allLessons(c).filter((l) => l.id === params[2])[0] : null;
