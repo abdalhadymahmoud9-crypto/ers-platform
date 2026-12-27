@@ -9,6 +9,7 @@
   --t-2xl: 25px; --t-2xl-lh: 34px;
   --t-3xl: 30px; --t-3xl-lh: 40px;
   --t-4xl: 38px; --t-4xl-lh: 48px;
+  --t-btn: 19px; --t-btn-lh: 28px; /* أزرار البراند الأساسية — أكبر من 18.66px عشان تعدّي AA كنص كبير */
   /* ---- space scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 ---- */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
   --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
@@ -77,7 +78,7 @@ img {max-width: 100%; display: block}
 /* ============ buttons ============ */
 .btn {display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 12px; border: 1px solid transparent; font-size: 14px; font-weight: 800; cursor: pointer; transition: .18s; text-align: center; white-space: nowrap; line-height: 21px}
 .btn svg {width: 16px; height: 16px}
-.btn-primary {background: var(--primary); color: #fff; box-shadow: 0 6px 18px -10px rgba(225, 29, 116, .9)}
+.btn-primary {background: var(--primary); color: #fff; box-shadow: 0 6px 18px -10px rgba(225, 29, 116, .9); font-size: var(--t-btn); line-height: var(--t-btn-lh)}
 .btn-primary:hover {background: var(--primary-2); transform: translateY(-1px)}
 .btn-outline {background: var(--surface); color: var(--ink); border-color: var(--line)}
 .btn-outline:hover {border-color: var(--primary); color: var(--primary)}
