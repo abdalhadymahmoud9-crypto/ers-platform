@@ -61,7 +61,7 @@ const NAV = [
   ['#/courses', 'الكورسات', 'courses'],
   ['#/grades', 'المسارات', 'grades'],
   ['#/join', 'عن E.RS', 'join'],
-  ['#/terms', 'تواصل', 'terms']
+  ['#/contact', 'تواصل', 'contact']
 ];
 
 function headerHTML(active) {

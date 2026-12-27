@@ -227,6 +227,18 @@ async function handle(req, env) {
   if (path === "/config" && method === "GET") {
     return json({ googleClientId: await googleClientId(env) }, 200, origin);
   }
+
+  /* بيانات التواصل العامة — مفيش أي أسرار هنا */
+  if (path === "/public-info" && method === "GET") {
+    const r = await env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('site_name','public_email','public_phone')").all();
+    const out = { site_name: "E.RS", contact_email: "", contact_phone: "" };
+    (r.results || []).forEach((x) => {
+      if (x.key === "site_name") out.site_name = x.value || "E.RS";
+      if (x.key === "public_email") out.contact_email = x.value || "";
+      if (x.key === "public_phone") out.contact_phone = x.value || "";
+    });
+    return json(out, 200, origin);
+  }
   if (path === "/" || path === "/health") {
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
     return json({ ok: true, service: "bug-api", users: c ? c.n : 0 }, 200, origin);

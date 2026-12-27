@@ -365,6 +365,54 @@ VIEWS.terms = () => ({
   </div></section>`
 });
 
+
+/* ---------------- contact ---------------- */
+VIEWS.contact = () => ({
+  main: `
+  <section class="page-head"><div class="wrap">
+    <div class="crumbs"><a href="/">الرئيسية</a><span>/</span><span>تواصل معنا</span></div>
+    <h1>تواصل معنا</h1><p>عندك سؤال عن الكورسات أو الاشتراك، أو مشكلة في حسابك؟ إحنا هنا.</p>
+  </div></section>
+  <section class="section"><div class="wrap" style="max-width:860px">
+    <div class="grid grid-2" style="gap:14px">
+      <div class="card card-pad">
+        <div class="row" style="gap:10px;align-items:center;color:var(--primary);font-weight:800">${ICON.bell} رسائل المنصة</div>
+        <p class="small muted" style="margin-top:8px">أسرع طريقة للوصول لنا لو عندك حساب. اكتب رسالتك من صفحة «الرسائل» والرد بيوصلك هناك.</p>
+        <a class="btn btn-primary" style="margin-top:12px" href="/messages">افتح الرسائل</a>
+      </div>
+      <div class="card card-pad" id="contactDirect">
+        <div class="row" style="gap:10px;align-items:center;color:var(--primary);font-weight:800">تواصل مباشر</div>
+        <p class="small muted" style="margin-top:8px" id="contactDirectBody">لو مش قادر تدخل على حسابك، اكتب لنا وهنرد عليك في أقرب وقت.</p>
+        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap" id="contactBtns"></div>
+      </div>
+    </div>
+    <div class="card card-pad" style="margin-top:14px">
+      <h3 style="margin-bottom:8px">قبل ما تبعت</h3>
+      <p class="small muted">لو المشكلة في الدخول، اكتب رقم التليفون اللي مسجّل بيه. لو المشكلة في كود التفعيل، ابعته مع الرسالة. ولو سؤالك عن الكورس، اكتب اسم الكورس.</p>
+    </div>
+  </div></section>`,
+  after: async () => {
+    const box = $('#contactBtns');
+    const body = $('#contactDirectBody');
+    if (!box) return;
+    let info = null;
+    try {
+      const r = await api('/public-info', { keepSession: true });
+      if (r && !r.error) info = r;
+    } catch (e) {}
+    if (!info) return;
+    const phone = String(info.contact_phone || '').replace(/[^\d+]/g, '');
+    const email = String(info.contact_email || '').trim();
+    const btns = [];
+    if (phone) btns.push(`<a class="btn btn-primary" href="https://wa.me/${phone.replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب</a>`);
+    if (email) btns.push(`<a class="btn btn-soft" href="mailto:${email}">إيميل</a>`);
+    if (btns.length) {
+      box.innerHTML = btns.join('');
+      if (body) body.textContent = 'لو مش قادر تدخل على حسابك، كلّمنا على:';
+    }
+  }
+});
+
 /* ---------------- privacy ---------------- */
 VIEWS.privacy = () => ({
   main: `
