@@ -43,7 +43,7 @@ grade = <span class="s">"أولى بكالوريا"</span>
         <div><h2 class="section-title">كورساتنا المميزة</h2><p class="section-sub">اختار كورس يناسب سنّك ومستواك وابدأ أول حصة في دقايق.</p></div>
         <a class="link small" href="/courses">كل الكورسات ←</a>
       </div>
-      <div class="grid grid-3">${coursesForMe(featured).map(courseCard).join('')}</div>
+      <div class="grid courses-grid">${coursesForMe(featured).map(courseCard).join('')}</div>
     </div></section>
 
     <section class="section"><div class="wrap">
@@ -98,12 +98,12 @@ function courseGridHTML(list) {
     return `<div class="card" style="grid-column:1/-1">${emptyState({ icon: 'search', title: 'مفيش كورس مطابق للفلتر ده', sub: 'جرّب تشيل الفلاتر أو تدوّر باسم تاني.', action: '<button class="btn btn-outline" id="resetFilters">شيل الفلاتر</button>' })}</div>`;
   }
   const grades = GRADE_ORDER.filter((g) => list.some((c) => c.grade === g));
-  if (grades.length < 2) return `<div class="grid grid-3">${list.map(courseCard).join('')}</div>`;
+  if (grades.length < 2) return `<div class="grid courses-grid">${list.map(courseCard).join('')}</div>`;
   return grades.map((g) => {
     const items = list.filter((c) => c.grade === g);
     return `<div class="grade-block">
       <div class="grade-head"><h2 class="grade-title">${esc(g)}</h2><span class="tag">${ar(items.length)} كورس</span><span class="grade-line"></span></div>
-      <div class="grid grid-3">${items.map(courseCard).join('')}</div>
+      <div class="grid courses-grid">${items.map(courseCard).join('')}</div>
     </div>`;
   }).join('');
 }
@@ -301,7 +301,7 @@ VIEWS.search = () => {
     </div></section>
     <section class="section"><div class="wrap">
       ${q ? `<p class="small muted" style="margin-bottom:16px">${ar(total)} نتيجة لكلمة «${esc(q)}»</p>` : `<p class="small muted" style="margin-bottom:16px">اكتب كلمة وابدأ البحث.</p>`}
-      ${courses.length ? `<h2 class="section-title" style="margin-bottom:12px">كورسات</h2><div class="grid grid-3">${courses.map(courseCard).join('')}</div>` : ''}
+      ${courses.length ? `<h2 class="section-title" style="margin-bottom:12px">كورسات</h2><div class="grid courses-grid">${courses.map(courseCard).join('')}</div>` : ''}
       ${books.length ? `<h2 class="section-title" style="margin:24px 0 12px">كتب</h2><div class="grid grid-3">${books.map(bookCard).join('')}</div>` : ''}
       ${teachers.length ? `<h2 class="section-title" style="margin:24px 0 12px">مدرّسين</h2><div class="grid grid-3">${teachers.map((t) => `<div class="card card-pad row" style="gap:12px"><div class="avatar lg">${esc(t.initial)}</div><div><div style="font-weight:800">${esc(t.name)}</div><div class="small muted">${esc(t.role)}</div><div class="tiny muted" style="margin-top:4px">${ar(t.courses)} كورس</div></div></div>`).join('')}</div>` : ''}
       ${q && !total ? `<div class="card card-pad empty-state">${ICON.search}<p>مفيش نتائج للكلمة دي. جرّب كلمة أبسط.</p></div>` : ''}

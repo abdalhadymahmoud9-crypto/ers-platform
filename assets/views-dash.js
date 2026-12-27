@@ -169,7 +169,7 @@ VIEWS.dashboard = () => {
       </div>
 
       <div class="section-head" style="margin-top:24px"><h2 class="section-title">كورساتي</h2><a class="link small" href="/my-courses">عرض الكل ←</a></div>
-      <div class="grid grid-3">${courses.map(courseCard).join('')}</div>
+      <div class="grid courses-grid">${courses.map(courseCard).join('')}</div>
 
       <div class="card card-pad" style="margin-top:24px" id="acctCard">
         <h3 style="margin-bottom:8px">حسابك</h3>
@@ -235,7 +235,7 @@ VIEWS['my-courses'] = () => {
         <a class="btn btn-primary" href="${pyLessons.length ? '/lesson/' + py.id + '/' + pyLessons[0].id : '/course/' + py.id}">${pyLessons.length ? 'كمّل الحصة' : 'شوف الكورس'}</a>
       </div>
 
-      <div class="grid grid-3">${courses.map(courseCard).join('')}</div>
+      <div class="grid courses-grid">${courses.map(courseCard).join('')}</div>
 
       <div class="card card-pad" style="margin-top:16px">
         <h3 style="margin-bottom:12px">الخطوة الجاية</h3>

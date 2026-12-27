@@ -568,3 +568,7 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
 }
 
 #app .center svg.ers-badge {width: 84px; height: 84px}
+
+/* شبكة كروت الكورسات: تتوسط وتتمدد بدل ما تسيب فراغ على الجنب */
+.courses-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 380px)); justify-content: center; }
+@media (max-width: 700px) { .courses-grid { grid-template-columns: 1fr; justify-content: stretch; } }
