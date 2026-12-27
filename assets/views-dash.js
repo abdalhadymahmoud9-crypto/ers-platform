@@ -142,7 +142,7 @@ VIEWS.results = () => {
       </div>
 
       <div class="card card-pad" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div style="width:96px;height:96px;border-radius:18px;background:var(--primary-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--primary);flex:0 0 auto"><div style="font-size:25px;font-weight:800;line-height:1.2">${ar(87)}٪</div><div class="tiny" style="font-weight:700">المعدل العام</div></div>
+        <div style="width:96px;height:96px;border-radius:18px;background:var(--primary-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--primary);flex:0 0 auto"><div style="font-size:25px;font-weight:800;line-height:30px">${ar(87)}٪</div><div class="tiny" style="font-weight:700">المعدل العام</div></div>
         <div style="flex:1;min-width:200px">
           <div style="font-weight:800;font-size:18px">ممتاز! مستواك في تقدّم مستمر</div>
           <div class="progress-row" style="margin-top:12px"><div class="progress"><span style="width:87%"></span></div><span class="pct">${ar(87)}٪ من إجمالي الدرجات</span></div>
@@ -722,7 +722,7 @@ function tchLessonEditor(params) {
         ${videoPlayer({ src: MEDIA.lessonFile, label: 'معاينة فيديو الحصة', vertical: true })}
         <div class="card card-pad" style="margin-top:12px">
           <div class="tiny muted">كود الحصة</div>
-          <pre class="mono" style="margin:8px 0 0;white-space:pre-wrap;font-size:12px;line-height:1.8">${esc(l.code || '')}</pre>
+          <pre class="mono" style="margin:8px 0 0;white-space:pre-wrap;font-size:12px;line-height:18px">${esc(l.code || '')}</pre>
         </div>
       </div>
     </div>`;

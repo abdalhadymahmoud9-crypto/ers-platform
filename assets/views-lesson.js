@@ -71,15 +71,15 @@ VIEWS.lesson = ([courseId, lessonId]) => {
             </div>
 
             <div id="tab-exp" style="padding-top:16px">
-              <p style="font-size:16px;line-height:1.95;font-weight:700">${esc(lesson.summary)}</p>
-              ${(lesson.body || []).filter((para) => para !== lesson.summary).map((para) => `<p style="font-size:14px;line-height:1.95;margin-top:12px">${esc(para)}</p>`).join('')}
+              <p style="font-size:16px;line-height:28px;font-weight:700">${esc(lesson.summary)}</p>
+              ${(lesson.body || []).filter((para) => para !== lesson.summary).map((para) => `<p style="font-size:14px;line-height:28px;margin-top:12px">${esc(para)}</p>`).join('')}
               <div class="codewin" style="margin-top:16px">
                 <div class="codewin-head"><span>مثال من الحصة</span><span class="dots"><i></i><i></i><i></i></span></div>
                 <div class="code-body">${esc(lesson.code)}</div>
               </div>
               ${lesson.homework ? `<div class="card card-pad" style="margin-top:16px;background:var(--surface-2)">
                 <div class="row" style="gap:8px;color:var(--primary);font-weight:800;font-size:14px">${ICON.file} واجب الحصة</div>
-                <p style="font-size:14px;line-height:1.9;margin-top:8px">${esc(lesson.homework)}</p>
+                <p style="font-size:14px;line-height:21px;margin-top:8px">${esc(lesson.homework)}</p>
               </div>` : ''}
               <div class="row wrap-row" style="margin-top:16px;gap:12px">
                 <button class="btn btn-primary" id="markDone">${ICON.check} ${isDone ? 'مكتملة' : 'خلصت الحصة'}</button>

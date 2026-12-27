@@ -60,7 +60,7 @@ function loginCardHTML(opts) {
   const o = opts || {};
   return `
   <div class="card card-pad" style="max-width:460px;margin:0 auto">
-    <div class="row" style="gap:12px;margin-bottom:16px;align-items:center">${ersBadge()}<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:Poppins;font-weight:700;font-size:25px;color:var(--ink)">E.RS</span><span class="tiny muted">المهندسة رحمة سامح</span></span></div>
+    <div class="row" style="gap:12px;margin-bottom:16px;align-items:center">${ersBadge()}<span style="display:flex;flex-direction:column;line-height:21px"><span style="font-family:Poppins;font-weight:700;font-size:25px;color:var(--ink)">E.RS</span><span class="tiny muted">المهندسة رحمة سامح</span></span></div>
     <h1>${o.title || 'دخول لوحة التحكم'}</h1>
     <p class="small muted" style="margin:4px 0 16px">${o.subtitle || 'برقم التليفون والباسورد. الحساب ده للمدرسين والإدارة بس.'}</p>
     <form id="loginForm">
