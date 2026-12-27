@@ -220,3 +220,62 @@ async function afterAuth(user) {
   if (fresh.profile_complete === false) { go('/welcome'); return; }
   go('/dashboard');
 }
+
+/* ============================================================
+   دروس الكورسات — بقت بتيجي من السيرفر (D1) مش من الملفات
+   ============================================================ */
+let LESSONS = null;      /* { courseId: [lesson, ...] } — null يعني لسه محمّلتش */
+let LESSONS_ERROR = '';
+
+function paragraphsOf(text) {
+  return String(text || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/* بيدمج حصص السيرفر جوه بيانات الكورسات عشان كل الصفحات تشوفها */
+function applyServerLessons() {
+  if (!LESSONS) return;
+  Object.keys(LESSONS).forEach((courseId) => {
+    const c = (typeof courseById === 'function') ? courseById(courseId) : null;
+    if (!c) return;
+    const list = (LESSONS[courseId] || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0));
+    const unitId = (list[0] && list[0].unitId) || 'server';
+    c.units = (c.units || []).filter((u) => u.id !== unitId);
+    if (!list.length) return;
+    const lessons = list.filter((l) => l.published !== false).map((l) => ({
+      id: l.lessonId,
+      title: l.title,
+      dur: l.dur || '',
+      summary: l.summary || '',
+      body: paragraphsOf(l.body),
+      code: l.code || '',
+      homework: l.homework || '',
+      video: l.video || '',
+      quiz: [],
+      server: true
+    }));
+    if (lessons.length) c.units = c.units.concat([{ id: unitId, title: 'دروس الكورس', lessons }]);
+  });
+}
+
+async function loadLessons(force) {
+  if (LESSONS && !force) return LESSONS;
+  const r = await api('/lessons', { keepSession: true });
+  if (r && r.error) { LESSONS_ERROR = r.error; return LESSONS || {}; }
+  const byCourse = {};
+  (r.lessons || []).forEach((l) => {
+    (byCourse[l.courseId] = byCourse[l.courseId] || []).push(l);
+  });
+  LESSONS = byCourse;
+  LESSONS_ERROR = '';
+  applyServerLessons();
+  return LESSONS;
+}
+
+/* كل حصص الكورس من السيرفر (للمدرس/الأدمن، بترجّع غير المنشور كمان) */
+async function loadAllLessons(courseId) {
+  const r = await api('/lessons?course=' + encodeURIComponent(courseId) + '&all=1', { keepSession: true });
+  return (r && r.lessons) || [];
+}

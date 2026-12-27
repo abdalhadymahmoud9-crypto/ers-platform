@@ -725,7 +725,10 @@ function safeRender() {
   if (document.body.dataset.app === 'staff') return;
   render();
 }
-bootSession().then(safeRender).catch(safeRender);
+Promise.all([
+  bootSession().catch(() => null),
+  (typeof loadLessons === 'function' ? loadLessons().catch(() => null) : null)
+]).then(safeRender).catch(safeRender);
 window.addEventListener('load', safeRender);
 
 /* tables become cards on phones: label each cell from its column header */

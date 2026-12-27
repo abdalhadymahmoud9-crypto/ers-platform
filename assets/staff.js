@@ -40,7 +40,7 @@ let SENT = null;       /* رسايل الإدارة المرسلة */
 let CODES = null;      /* null = still loading from the server */
 let STUDENTS = null;   /* real students, from the server */
 let SETTINGS = null;
-let LESSON_EDITS = null; /* تعديلات الحصص المحفوظة على السيرفر */
+let STAFF_LESSONS = null; /* كل حصص السيرفر لكل كورس، بترجّع المسودات كمان */
 
 async function loadSent() {
   const r = await api('/admin/messages');
@@ -72,16 +72,19 @@ function staffCourses() {
 }
 function staffLessonCount() { return staffCourses().reduce((a, c) => a + allLessons(c).length, 0); }
 
-/* تعديلات الحصص بتيجي من السيرفر، مش من المتصفح */
-async function loadLessonEdits() {
-  if (LESSON_EDITS) return LESSON_EDITS;
-  const r = await api('/lesson-edits', { keepSession: true });
+/* حصص السيرفر للبانل: كلها بما فيها المسودات */
+async function loadStaffLessons(force) {
+  if (STAFF_LESSONS && !force) return STAFF_LESSONS;
   const map = {};
-  (r.edits || []).forEach((e) => {
-    map[e.course_id + ':' + e.lesson_id] = { title: e.title || '', dur: e.dur || '', desc: e.description || '' };
-  });
-  LESSON_EDITS = map;
+  const list = staffCourses();
+  for (let i = 0; i < list.length; i++) {
+    map[list[i].id] = await loadAllLessons(list[i].id);
+  }
+  STAFF_LESSONS = map;
   return map;
+}
+function staffLessonsOf(courseId) {
+  return (STAFF_LESSONS && STAFF_LESSONS[courseId]) ? STAFF_LESSONS[courseId].slice().sort((a, b) => (a.position || 0) - (b.position || 0)) : [];
 }
 
 function staffHeader() {
@@ -181,31 +184,71 @@ ST.courses = () => {
 
 ST.lessons = () => {
   const courses = staffCourses();
-  return `${sHead('الحصص', ar(staffLessonCount()) + ' حصة في كورساتك.')}
-    ${courses.filter((c) => allLessons(c).length).slice(0, 4).map((c) => `<div class="card" style="margin-bottom:16px;overflow:hidden">
-      <div style="padding:16px 16px 4px"><h3>${esc(c.title)}</h3></div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>الحصة</th><th>المدة</th><th></th></tr></thead>
-      <tbody>${allLessons(c).map((l, i) => `<tr><td class="mono">${ar(i + 1)}</td><td class="strong">${esc(l.title)}</td><td class="mono">${esc(l.dur)}</td>
-      <td><div class="row" style="gap:8px"><a class="btn btn-sm btn-soft" href="#/lesson/${c.id}/${l.id}">تعديل</a><a class="btn btn-sm btn-soft" href="/#/lesson/${c.id}/${l.id}">معاينة</a></div></td></tr>`).join('')}</tbody></table></div>
-    </div>`).join('') || `<div class="card card-pad muted">مفيش حصص لسه — الكورس الحالي من غير دروس.</div>`}`;
-};
-
-ST.lesson = (params) => {
-  const c = courseById(params[1]) || staffCourses()[0];
-  const l = allLessons(c).find((x) => x.id === params[2]) || allLessons(c)[0];
-  if (!c || !l) return `${sHead('تعديل حصة', 'مفيش حصص في الكورس ده لسه.', `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
-    <div class="card card-pad muted">أول ما دروس الكورس تتنزّل، هتظهر هنا للتعديل.</div>`;
-  const edits = LESSON_EDITS || {};
-  const saved = edits[c.id + ':' + l.id] || {};
-  return `${sHead('تعديل حصة', esc(c.title) + ' • ' + esc(l.dur), `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
-    <div class="lesson-body">
-      <div>${videoPlayer({ src: MEDIA.lessonFile, label: 'فيديو الحصة', vertical: true })}</div>
-      <div class="card card-pad">
-        <label class="fld"><span>عنوان الحصة</span><input class="input" id="lesTitle" value="${esc(saved.title || l.title)}"></label>
-        <label class="fld"><span>المدة</span><input class="input" id="lesDur" value="${esc(saved.dur || l.dur)}"></label>
-        <label class="fld"><span>الوصف</span><textarea class="input" id="lesDesc" style="min-height:110px">${esc(saved.desc || l.summary || '')}</textarea></label>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="lesSave">حفظ</button><a class="btn btn-soft" href="/#/lesson/${c.id}/${l.id}">معاينة</a></div>
-        <p class="tiny muted" style="margin-top:12px">الحفظ بيتم على سيرفر المنصة مباشرة.</p>
+  const total = staffLessonCount();
+  const courseCards = courses.map((c) => {
+    const serverList = staffLessonsOf(c.id);
+    const serverIds = serverList.map((s) => s.lessonId);
+    const staticOnly = allLessons(c).filter((l) => serverIds.indexOf(l.id) === -1 && !l.server);
+    const rows = serverList.map((l, i) => {
+      const pub = l.published !== false;
+      return `<tr>
+        <td class="mono">${ar(i + 1)}</td>
+        <td class="strong">${esc(l.title)}</td>
+        <td class="mono">${esc(l.dur || '—')}</td>
+        <td>${pub ? '<span class="tag ok">منشورة</span>' : '<span class="tag">مسودة</span>'}</td>
+        <td><div class="row" style="gap:6px">
+          <a class="btn btn-sm btn-soft" href="#/lesson/${c.id}/${l.lessonId}">تعديل</a>
+          <a class="btn btn-sm btn-soft" href="/lesson/${c.id}/${l.lessonId}" target="_blank">معاينة</a>
+        </div></td></tr>`;
+    }).concat(staticOnly.map((l, i) => `<tr>
+        <td class="mono">${ar(serverList.length + i + 1)}</td>
+        <td class="strong">${esc(l.title)}</td>
+        <td class="mono">${esc(l.dur || '—')}</td>
+        <td><span class="tag">من ملفات المنصة</span></td>
+        <td><span class="tiny muted">مش بتتعدل من هنا</span></td></tr>`)).join('');
+    const ls = serverList.concat(staticOnly);
+    return `<div class="card" style="margin-bottom:14px;overflow:hidden">
+      <div class="row-between" style="padding:16px 18px 6px;gap:10px;flex-wrap:wrap">
+        <h3>${esc(c.title)}</h3>
+        <a class="btn btn-sm btn-primary" href="#/lesson/${c.id}/new">إضافة حصة</a>
+      </div>
+      ${ls.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>الحصة</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<div style="padding:0 18px 18px"><p class="muted small">لسه مفيش حصص في الكورس ده. اضغط «إضافة حصة» واكتب عنوان الحصة والشرح — هتظهر للطلبة على طول.</p></div>`}
+    </div>`;
+  }).join('');
+  return `${sHead('الحصص', ar(total) + ' حصة في كورساتك.', '')}
+    ${courseCards || `<div class="card card-pad muted">مفيش كورسات مربوطة بحسابك.</div>`}`;
+  const isNew = !params[2] || params[2] === 'new';
+  const srv = !isNew ? staffLessonsOf(c.id).filter((l) => l.lessonId === params[2])[0] : null;
+  const stat = !isNew ? allLessons(c).filter((l) => l.id === params[2])[0] : null;
+  if (!c) return `${sHead('الحصص', 'اختار كورس الأول.', `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
+    <div class="card card-pad muted">مفيش كورسات.</div>`;
+  if (!isNew && !srv && !stat) return `${sHead('تعديل حصة', 'الحصة مش موجودة.', `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
+    <div class="card card-pad muted">يمكن اتمسحت. ارجع لقائمة الحصص.</div>`;
+  if (stat && !srv) return `${sHead('تعديل حصة', esc(c.title), `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
+    <div class="card card-pad"><h3>${esc(stat.title)}</h3>
+      <p class="muted small" style="margin-top:8px">الحصة دي جاية من ملفات المنصة (كود الموقع) مش من البانل، فمش بتتعدل من هنا. لو عايز تعدّلها، انسخها لحصة في البانل.</p>
+      <div class="row" style="gap:8px;margin-top:12px"><a class="btn btn-soft" href="#/lesson/${c.id}/new">اعمل حصة جديدة في البانل</a></div>
+    </div>`;
+  const v = srv || {};
+  const title = isNew ? '' : (v.title || '');
+  return `${sHead(isNew ? 'حصة جديدة' : 'تعديل حصة', esc(c.title) + (isNew ? '' : ' • ' + esc(v.dur || '')), `<a class="btn btn-outline" href="#/lessons">رجوع</a>`)}
+    <div class="card card-pad">
+      <label class="fld"><span>عنوان الحصة *</span><input class="input" id="lesTitle" value="${esc(title)}" placeholder="مثال: المتغيرات والأنواع"></label>
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <label class="fld" style="flex:1;min-width:150px"><span>المدة</span><input class="input" id="lesDur" value="${esc(v.dur || '')}" placeholder="12 دقيقة"></label>
+        <label class="fld" style="flex:1;min-width:150px"><span>ترتيب الحصة</span><input class="input mono" id="lesPos" inputmode="numeric" value="${v.position == null ? '' : v.position}" placeholder="1"></label>
+      </div>
+      <label class="fld"><span>وصف قصير (سطر واحد بيظهر تحت العنوان)</span><input class="input" id="lesSummary" value="${esc(v.summary || '')}"></label>
+      <label class="fld"><span>شرح الحصة</span><textarea class="input" id="lesBody" style="min-height:220px" placeholder="اكتب الشرح هنا. سيب سطر فاضي بين كل فقرة.">${esc(v.body || '')}</textarea></label>
+      <label class="fld"><span>كود المثال (اختياري)</span><textarea class="input mono" id="lesCode" style="min-height:120px" placeholder="print(&quot;أهلاً&quot;)">${esc(v.code || '')}</textarea></label>
+      <label class="fld"><span>الواجب (اختياري)</span><textarea class="input" id="lesHomework" style="min-height:90px">${esc(v.homework || '')}</textarea></label>
+      <label class="fld"><span>رابط فيديو (اختياري)</span><input class="input mono" id="lesVideo" value="${esc(v.video || '')}" placeholder="https://..."></label>
+      <label class="fld row" style="gap:10px;align-items:center"><input type="checkbox" id="lesPub" ${isNew || v.published !== false ? 'checked' : ''} style="width:18px;height:18px"><span>منشورة (الطلبة يشوفوها)</span></label>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn btn-primary" id="lesSave" data-course="${esc(c.id)}" data-lesson="${isNew ? '' : esc(v.lessonId)}">${isNew ? 'أضف الحصة' : 'حفظ التعديلات'}</button>
+        ${isNew ? '' : `<a class="btn btn-soft" href="/lesson/${c.id}/${v.lessonId}" target="_blank">معاينة</a><button class="btn btn-outline" id="lesDelete" data-course="${esc(c.id)}" data-lesson="${esc(v.lessonId)}">مسح الحصة</button>`}
+      <p class="tiny muted" style="margin-top:10px">الحفظ بيتم على سيرفر المنصة، والطلبة بيشوفوا الحصة المنشورة على طول.</p>
       </div>
     </div>`;
 };
@@ -350,7 +393,7 @@ function renderStaff() {
   if (sec === 'settings' && SETTINGS === null) { loadSettings().then(renderStaff); }
   if (sec === 'students' && STUDENTS === null) { loadStudents().then(renderStaff); }
   if (sec === 'messages' && SENT === null) { loadSent().then(renderStaff); }
-  if ((sec === 'lessons' || sec === 'lesson') && LESSON_EDITS === null) { loadLessonEdits().then(renderStaff); }
+  if ((sec === 'lessons' || sec === 'lesson') && STAFF_LESSONS === null) { loadStaffLessons().then(renderStaff); }
   if (sec === 'messages' && STUDENTS === null) { loadStudents().then(renderStaff); }
   const fn = ST[sec] || ST.overview;
   $('#stMain').innerHTML = fn(parts);
@@ -362,16 +405,41 @@ function renderStaff() {
   const save = $('#lesSave');
   if (save) save.onclick = async () => {
     save.disabled = true;
-    const r = await api('/lesson-edits', { body: {
-      courseId: parts[1] || '', lessonId: parts[2] || '',
-      title: $('#lesTitle').value.trim(), dur: $('#lesDur').value.trim(), description: $('#lesDesc').value.trim()
-    } });
-    save.disabled = false;
+    const courseId = save.dataset.course || parts[1] || '';
+    const lessonId = save.dataset.lesson || '';
+    const title = $('#lesTitle').value.trim();
+    if (!title) { toast('اكتب عنوان الحصة الأول'); $('#lesTitle').focus(); return; }
+    const payload = {
+      courseId: courseId, lessonId: lessonId, title: title,
+      dur: $('#lesDur').value.trim(),
+      summary: $('#lesSummary').value.trim(),
+      body: $('#lesBody').value,
+      code: $('#lesCode').value,
+      homework: $('#lesHomework').value,
+      video: $('#lesVideo').value.trim(),
+      published: $('#lesPub').checked
+    };
+    const posRaw = $('#lesPos').value.trim();
+    if (posRaw !== '' && !isNaN(Number(posRaw))) payload.position = Number(posRaw);
+    const r = await api(lessonId ? '/lessons/update' : '/lessons', { body: payload });
+    toast(lessonId ? 'تم حفظ التعديلات' : 'اتضافت الحصة');
+    await loadStaffLessons(true);
+    await loadLessons(true);
+    if (!lessonId && r.lessonId) { location.hash = '#/lesson/' + courseId + '/' + r.lessonId; }
+    renderStaff();
+  };
+  const del = $('#lesDelete');
+  if (del) del.onclick = async () => {
+    if (!confirm('تمسح الحصة دي؟ مش هينرجع.')) return;
+    del.disabled = true;
+    const r = await api('/lessons/delete', { body: { courseId: del.dataset.course, lessonId: del.dataset.lesson } });
+    del.disabled = false;
     if (r.error) { toast(r.error); return; }
-    const key = (parts[1] || '') + ':' + (parts[2] || '');
-    LESSON_EDITS = LESSON_EDITS || {};
-    LESSON_EDITS[key] = { title: $('#lesTitle').value.trim(), dur: $('#lesDur').value.trim(), desc: $('#lesDesc').value.trim() };
-    toast('تم حفظ تعديلات الحصة');
+    toast('اتمسحت الحصة');
+    await loadStaffLessons(true);
+    await loadLessons(true);
+    location.hash = '#/lessons';
+    renderStaff();
   };
   $$('[data-del-student]').forEach((b) => b.onclick = async () => {
     const id = b.dataset.delStudent;

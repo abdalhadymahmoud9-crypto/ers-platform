@@ -34,7 +34,7 @@ VIEWS.lesson = ([courseId, lessonId]) => {
   /* only the course that actually ships a video shows a player; the rest are text-first */
   const hasVideo = !!lesson.video && !!MEDIA.lessonFile;
 
-  const quizHTML = lesson.quiz.map((q, qi) => `
+  const quizHTML = (lesson.quiz || []).map((q, qi) => `
     <div class="quiz-q" data-q="${qi}">
       <div style="font-weight:800;margin-bottom:4px">${ar(qi + 1)}. ${esc(q.q)}</div>
       ${q.a.map((opt, oi) => `<div class="quiz-opt" data-q="${qi}" data-o="${oi}"><span class="k">${['أ', 'ب', 'ج', 'د'][oi]}</span><span>${esc(opt)}</span></div>`).join('')}
