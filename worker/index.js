@@ -694,8 +694,12 @@ async function handle(req, env) {
     const r = await env.DB.prepare("SELECT key, value FROM settings").all();
     const out = {};
     (r.results || []).forEach((x) => {
+      if (String(x.key).indexOf("migrated:") === 0) return;
       out[x.key] = x.value;
     });
+    /* بيانات عامة بس لغير الأدمن (الطالب والمدرس) — الإعدادات الكاملة للإدارة */
+    if (!isAdmin)
+      return json({ settings: { site_name: out.site_name || "E.RS" } }, 200, origin);
     return json({ settings: out }, 200, origin);
   }
   if (path === "/settings" && method === "POST") {
