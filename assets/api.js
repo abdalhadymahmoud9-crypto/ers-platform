@@ -236,14 +236,15 @@ function paragraphsOf(text) {
 
 /* بيدمج حصص السيرفر جوه بيانات الكورسات عشان كل الصفحات تشوفها */
 function applyServerLessons() {
+  /* نشيل أي وحدة جاية من السيرفر قبل كده — بالعلامة مش بالـid، وقبل أي شرط،
+     عشان لو آخر حصة اتمسحت الكورس يفضلش فيه نسخة قديمة */
+  COURSES.forEach((c) => { c.units = (c.units || []).filter((u) => !u.server); });
   if (!LESSONS) return;
   Object.keys(LESSONS).forEach((courseId) => {
     const c = (typeof courseById === 'function') ? courseById(courseId) : null;
     if (!c) return;
     const list = (LESSONS[courseId] || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0));
     const unitId = (list[0] && list[0].unitId) || 'server';
-    /* نشيل أي وحدة جاية من السيرفر قبل كده (بالعلامة مش بالـid) عشان المسح ما يسيبش أثر */
-    c.units = (c.units || []).filter((u) => !u.server && u.id !== unitId);
     if (!list.length) return;
     const lessons = list.filter((l) => l.published !== false).map((l) => ({
       id: l.lessonId,
