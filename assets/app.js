@@ -265,14 +265,18 @@ function setMeta(attr, key, val) {
 function setSeo(r) {
   let t = 'E.RS — المهندسة رحمة سامح | أكاديمية البرمجة';
   let d = 'E.RS — أكاديمية المهندسة رحمة سامح لتعليم البرمجة لطلبة أولى وتانية بكالوريا.';
-  const base = SEO[r.name];
+  /* مسار مش معروف = صفحة 404، لازم تاخد عنوانها هي مش عنوان الموقع */
+  const known = Object.prototype.hasOwnProperty.call(VIEWS, r.name);
+  const base = known ? SEO[r.name] : SEO.notfound;
   if (base) { t = base[0]; d = base[1]; }
+  /* المسارات القديمة بالأرقام (#/course/1) لازم تتحوّل لمعرّف الكورس الحقيقي */
+  const courseKey = (typeof COURSE_ALIASES !== 'undefined' && COURSE_ALIASES[r.params[0]]) || r.params[0];
   if (r.name === 'course') {
-    const c = courseById(r.params[0]);
+    const c = courseById(courseKey) || COURSES[0];
     if (c) { t = c.title + ' — E.RS | المهندسة رحمة سامح'; d = c.desc; }
   }
   if (r.name === 'lesson') {
-    const c = courseById(r.params[0]);
+    const c = courseById(courseKey) || COURSES[0];
     const l = c && allLessons(c).filter(function (x) { return x.id === r.params[1]; })[0];
     if (l) { t = l.title + ' — ' + (c ? c.title : '') + ' | E.RS'; d = l.summary || d; }
   }
