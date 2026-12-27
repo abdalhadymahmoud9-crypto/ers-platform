@@ -1,7 +1,4 @@
-var __defProp = Object.defineProperty;
-var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// index.js
 var ALLOWED = {
   "+201099058532": { role: "admin", name: "\u0639\u0628\u062F\u0627\u0644\u0647\u0627\u062F\u064A" },
   "+201204558556": { role: "teacher", name: "\u0631\u062D\u0645\u0629 \u0633\u0627\u0645\u062D" }
@@ -25,7 +22,6 @@ function allowedOrigin(origin) {
     return origin;
   return ALLOWED_ORIGINS[0];
 }
-__name(allowedOrigin, "allowedOrigin");
 var SCHEMA_SQL = "-- bug platform \u2014 D1 schema\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS users (\n  id          TEXT PRIMARY KEY,\n  phone       TEXT NOT NULL UNIQUE,          -- E.164, e.g. +201554336448\n  name        TEXT NOT NULL DEFAULT '',\n  role        TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('admin','teacher','student')),\n  pw_hash     TEXT,                           -- PBKDF2-SHA256, base64\n  pw_salt     TEXT,\n  pw_iter     INTEGER,\n  email       TEXT,\n  google_sub  TEXT,\n  profile     TEXT,\n  profile_complete INTEGER NOT NULL DEFAULT 0,\n  created_at  TEXT NOT NULL,\n  last_login  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS sessions (\n  token_hash  TEXT PRIMARY KEY,               -- sha256(token)\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  created_at  TEXT NOT NULL,\n  expires_at  TEXT NOT NULL,\n  ua          TEXT\n);\nCREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);\n\nCREATE TABLE IF NOT EXISTS login_attempts (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  phone       TEXT NOT NULL,\n  ip          TEXT NOT NULL DEFAULT '',\n  ok          INTEGER NOT NULL DEFAULT 0,\n  ts          TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_attempts_phone_ts ON login_attempts(phone, ts);\n\nCREATE TABLE IF NOT EXISTS codes (\n  code        TEXT PRIMARY KEY,\n  type        TEXT NOT NULL DEFAULT '\u0639\u0627\u062F\u064A',\n  days        INTEGER NOT NULL DEFAULT 0,\n  note        TEXT NOT NULL DEFAULT '',\n  used        INTEGER NOT NULL DEFAULT 0,\n  used_by     TEXT,\n  used_at     TEXT,\n  created_at  TEXT NOT NULL,\n  created_by  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS activations (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  code        TEXT NOT NULL,\n  type        TEXT NOT NULL,\n  days        INTEGER NOT NULL DEFAULT 0,\n  activated_at TEXT NOT NULL,\n  expires_at  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS progress (\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  lesson_key  TEXT NOT NULL,\n  done_at     TEXT NOT NULL,\n  PRIMARY KEY (user_id, lesson_key)\n);\n\nCREATE TABLE IF NOT EXISTS notes (\n  id          TEXT PRIMARY KEY,\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  title       TEXT NOT NULL DEFAULT '',\n  tag         TEXT NOT NULL DEFAULT '',\n  body        TEXT NOT NULL DEFAULT '',\n  created_at  TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_notes_user ON notes(user_id);\n\nCREATE TABLE IF NOT EXISTS settings (\n  key         TEXT PRIMARY KEY,\n  value       TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS lesson_edits (\n  course_id   TEXT NOT NULL,\n  lesson_id   TEXT NOT NULL,\n  title       TEXT,\n  dur         TEXT,\n  description TEXT,\n  updated_at  TEXT NOT NULL,\n  updated_by  TEXT,\n  PRIMARY KEY (course_id, lesson_id)\n);\n\nCREATE TABLE IF NOT EXISTS lessons (\n  course_id   TEXT NOT NULL,\n  lesson_id   TEXT NOT NULL,\n  unit_id     TEXT NOT NULL DEFAULT 'u1',\n  title       TEXT NOT NULL DEFAULT '',\n  dur         TEXT NOT NULL DEFAULT '',\n  summary     TEXT NOT NULL DEFAULT '',\n  body        TEXT NOT NULL DEFAULT '',\n  code        TEXT NOT NULL DEFAULT '',\n  homework    TEXT NOT NULL DEFAULT '',\n  video       TEXT NOT NULL DEFAULT '',\n  position    INTEGER NOT NULL DEFAULT 0,\n  published   INTEGER NOT NULL DEFAULT 1,\n  created_at  TEXT NOT NULL,\n  updated_at  TEXT NOT NULL,\n  updated_by  TEXT,\n  PRIMARY KEY (course_id, lesson_id)\n);\nCREATE INDEX IF NOT EXISTS idx_lessons_course ON lessons(course_id, position);\n\nINSERT OR IGNORE INTO settings(key, value) VALUES\n  ('site_name', 'E.RS'),\n  ('support_email', 'hello@ers.academy'),\n  ('support_phone', '+201554336448'),\n  ('notify_on_publish', '1');\n";
 var SESSION_DAYS = 30;
 var MAX_ATTEMPTS = 5;
@@ -40,16 +36,13 @@ function b64urlToBytes(str) {
     out[i] = bin.charCodeAt(i);
   return out;
 }
-__name(b64urlToBytes, "b64urlToBytes");
 function b64urlJson(str) {
   return JSON.parse(new TextDecoder().decode(b64urlToBytes(str)));
 }
-__name(b64urlJson, "b64urlJson");
 async function googleClientId(env) {
   const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'google_client_id'").first();
   return row ? row.value : "";
 }
-__name(googleClientId, "googleClientId");
 async function verifyGoogleIdToken(idToken, clientId) {
   const parts = String(idToken || "").split(".");
   if (parts.length !== 3)
@@ -77,7 +70,6 @@ async function verifyGoogleIdToken(idToken, clientId) {
     throw new Error("email not verified");
   return payload;
 }
-__name(verifyGoogleIdToken, "verifyGoogleIdToken");
 var enc = new TextEncoder();
 function cors(origin) {
   const ok = allowedOrigin(origin);
@@ -89,36 +81,29 @@ function cors(origin) {
     "Vary": "Origin"
   };
 }
-__name(cors, "cors");
 function json(data, status = 200, origin = "") {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors(origin) }
   });
 }
-__name(json, "json");
 function nowISO() {
-  return (/* @__PURE__ */ new Date()).toISOString();
+  return new Date().toISOString();
 }
-__name(nowISO, "nowISO");
 function b64(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf)));
 }
-__name(b64, "b64");
 function unB64(s) {
   return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 }
-__name(unB64, "unB64");
 function randHex(n = 32) {
   const b = new Uint8Array(n);
   crypto.getRandomValues(b);
   return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
-__name(randHex, "randHex");
 async function sha256(s) {
   return b64(await crypto.subtle.digest("SHA-256", enc.encode(s)));
 }
-__name(sha256, "sha256");
 async function pbkdf2(password, saltB64, iter = ITER) {
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
@@ -128,7 +113,6 @@ async function pbkdf2(password, saltB64, iter = ITER) {
   );
   return b64(bits);
 }
-__name(pbkdf2, "pbkdf2");
 function normPhone(raw) {
   let p = String(raw || "").replace(/[^\d+]/g, "");
   if (p.startsWith("00"))
@@ -139,11 +123,9 @@ function normPhone(raw) {
     p = "+" + p;
   return p;
 }
-__name(normPhone, "normPhone");
 function validPhone(p) {
   return /^\+[1-9]\d{9,14}$/.test(p);
 }
-__name(validPhone, "validPhone");
 function safeEq(a, b) {
   const x = String(a), y = String(b);
   if (x.length !== y.length)
@@ -153,7 +135,6 @@ function safeEq(a, b) {
     d |= x.charCodeAt(i) ^ y.charCodeAt(i);
   return d === 0;
 }
-__name(safeEq, "safeEq");
 async function body(req) {
   try {
     return await req.json();
@@ -161,7 +142,6 @@ async function body(req) {
     return {};
   }
 }
-__name(body, "body");
 async function currentUser(env, req) {
   const h = req.headers.get("Authorization") || "";
   const m = h.match(/^Bearer\s+(.+)$/i);
@@ -193,7 +173,6 @@ async function currentUser(env, req) {
     delete_requested_at: row.delete_requested_at || ""
   };
 }
-__name(currentUser, "currentUser");
 function gradeOf(user) {
   try {
     const p = user && user.profile ? typeof user.profile === "string" ? JSON.parse(user.profile) : user.profile : null;
@@ -202,7 +181,6 @@ function gradeOf(user) {
     return "";
   }
 }
-__name(gradeOf, "gradeOf");
 async function recentFails(env, phone) {
   const since = new Date(Date.now() - ATTEMPT_WINDOW_MIN * 6e4).toISOString();
   const r = await env.DB.prepare(
@@ -210,19 +188,16 @@ async function recentFails(env, phone) {
   ).bind(phone, since).first();
   return r ? r.n : 0;
 }
-__name(recentFails, "recentFails");
 async function logAttempt(env, phone, ip, ok) {
   await env.DB.prepare("INSERT INTO login_attempts(phone, ip, ok, ts) VALUES (?,?,?,?)").bind(phone, ip || "", ok ? 1 : 0, nowISO()).run();
   await env.DB.prepare("DELETE FROM login_attempts WHERE ts < ?").bind(new Date(Date.now() - 7 * 864e5).toISOString()).run();
 }
-__name(logAttempt, "logAttempt");
 async function issueSession(env, userId, ua) {
   const token = randHex(32);
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
   await env.DB.prepare("INSERT INTO sessions(token_hash, user_id, created_at, expires_at, ua) VALUES (?,?,?,?,?)").bind(await sha256(token), userId, nowISO(), expires, (ua || "").slice(0, 200)).run();
   return { token, expires };
 }
-__name(issueSession, "issueSession");
 async function handle(req, env) {
   const origin = req.headers.get("Origin") || "";
   const url = new URL(req.url);
@@ -420,7 +395,7 @@ async function handle(req, env) {
   }
   if (path === "/me/profile" && method === "POST") {
     const b = await body(req);
-    const clean = /* @__PURE__ */ __name((v, n) => String(v == null ? "" : v).trim().slice(0, n || 120), "clean");
+    const clean = (v, n) => String(v == null ? "" : v).trim().slice(0, n || 120);
     const profile = {
       address: clean(b.address, 200),
       age: clean(b.age, 3),
@@ -862,8 +837,7 @@ async function handle(req, env) {
 
   return json({ error: "not found" }, 404, origin);
 }
-__name(handle, "handle");
-var worker_default = {
+export default {
   async fetch(req, env) {
     try {
       return await handle(req, env);
@@ -872,7 +846,3 @@ var worker_default = {
     }
   }
 };
-export {
-  worker_default as default
-};
-//# sourceMappingURL=index.js.map
