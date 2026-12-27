@@ -439,6 +439,24 @@ async function handle(req, env) {
     await env.DB.prepare("UPDATE users SET delete_requested_at = NULL WHERE id = ?").bind(me.id).run();
     return json({ ok: true }, 200, origin);
   }
+  /* تغيير الباسورد من داخل الحساب */
+  if (path === "/me/password" && method === "POST") {
+    const b = await body(req);
+    const cur = String(b.current || ""), next = String(b.next || "");
+    if (next.length < 8)
+      return json({ error: "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u062C\u062F\u064A\u062F \u0644\u0627\u0632\u0645 \u0668 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" }, 400, origin);
+    const u = await env.DB.prepare("SELECT pw_hash, pw_salt, pw_iter FROM users WHERE id = ?").bind(me.id).first();
+    if (!u || !u.pw_hash)
+      return json({ error: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0644\u0648\u0634 \u0628\u0627\u0633\u0648\u0631\u062F \u2014 \u0628\u064A\u062F\u062E\u0644 \u0628\u062C\u0648\u062C\u0644" }, 400, origin);
+    const h = await pbkdf2(cur, u.pw_salt, u.pw_iter || ITER);
+    if (!safeEq(h, u.pw_hash))
+      return json({ error: "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u062D\u0627\u0644\u064A \u063A\u0644\u0637" }, 401, origin);
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    const hash = await pbkdf2(next, salt);
+    await env.DB.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, pw_iter = ? WHERE id = ?").bind(hash, salt, ITER, me.id).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(me.id, me.tokenHash).run();
+    return json({ ok: true }, 200, origin);
+  }
   const isStaff = me.role === "admin" || me.role === "teacher";
   const isAdmin = me.role === "admin";
   if (path.indexOf("/students/") === 0 && path.slice(-7) === "/delete" && method === "POST") {

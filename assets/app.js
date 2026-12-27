@@ -104,7 +104,8 @@ const SIDE = [
   ['#/activate', 'كود التفعيل', 'ticket', 'activate'],
   ['#/notes', 'مذكراتي', 'notebook', 'notes'],
   ['#/invoices', 'الفواتير', 'file', 'invoices'],
-  ['#/playground', 'ساحة الكود', 'code', 'playground']
+  ['#/playground', 'ساحة الكود', 'code', 'playground'],
+  ['#/settings', 'الإعدادات', 'gear', 'settings']
 ];
 
 function sidebarHTML(active) {
@@ -236,6 +237,7 @@ const SEO = {
   search: ['البحث — E.RS', 'دوّر على كورس أو درس في منصة E.RS.'],
   terms: ['الشروط والأحكام — E.RS', 'شروط استخدام منصة E.RS.'],
   contact: ['تواصل معنا — E.RS', 'بيانات التواصل مع أكاديمية E.RS.'],
+  settings: ['الإعدادات — E.RS', 'بياناتك وحسابك على منصة E.RS: تعديل البروفايل، الباسورد، وربط جوجل.'],
   privacy: ['سياسة الخصوصية — E.RS', 'إيه البيانات اللي منصة E.RS بتجمعها، وليه، ومين بيشوفها، وإزاي تطلب مسح حسابك.'],
   live: ['البث المباشر — E.RS', 'حصص مباشرة وأسئلة مع المدرسة.'],
   playground: ['ساحة الكود — E.RS', 'اكتب كود بايثون وشغّله في المتصفح من غير تثبيت.'],
@@ -302,7 +304,7 @@ function render() {
   }
   if (['teacher', 'admin', 'school'].indexOf(r.name) > -1) { location.replace('/staff/'); return; }
   /* كل صفحات الطالب محتاجة جلسة — أي حد مش مسجل يتحوّل على الدخول */
-  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground'];
+  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground','settings'];
   if (NEEDS_AUTH.indexOf(r.name) > -1 && !(typeof AUTH !== 'undefined' && AUTH.token())) {
     location.replace('/login?next=' + encodeURIComponent('/' + r.name));
     return;

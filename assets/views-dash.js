@@ -8,6 +8,126 @@ function dashShell(active, content) {
 
 function userName() { return (state.user && state.user.name) ? state.user.name : 'صديقنا'; }
 
+
+/* ---------------- settings ---------------- */
+VIEWS.settings = () => {
+  const u = (typeof AUTH !== 'undefined' && AUTH.user()) || state.user || {};
+  const p = u.profile || {};
+  const years = ['أولى بكالوريا', 'تانية بكالوريا'];
+  const tracks = ['علمي علوم', 'علمي رياضة', 'أدبي'];
+  const opt = (list, cur) => list.map((x) => `<option${x === cur ? ' selected' : ''}>${x}</option>`).join('');
+  return {
+    main: dashShell('settings', `
+      <div class="page-head" style="padding:6px 0 14px"><h1>الإعدادات</h1><p>بياناتك، باسوردك، وربط حسابك بجوجل.</p></div>
+
+      <div class="card card-pad">
+        <h3 style="margin-bottom:12px">بياناتك</h3>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <label class="fld" style="flex:1;min-width:200px"><span>الاسم</span><input class="input" id="stName" value="${esc(u.name || '')}"></label>
+          <label class="fld" style="flex:1;min-width:120px"><span>السن</span><input class="input" id="stAge" inputmode="numeric" value="${esc(p.age || '')}"></label>
+        </div>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <label class="fld" style="flex:1;min-width:170px"><span>السنة الدراسية</span><select class="input" id="stYear">${opt(years, p.year)}</select></label>
+          <label class="fld" style="flex:1;min-width:170px"><span>المسار</span><select class="input" id="stTrack">${opt(tracks, p.track)}</select></label>
+        </div>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <label class="fld" style="flex:1;min-width:170px"><span>المحافظة</span><select class="input" id="stGov">${opt(GOVS, p.governorate)}</select></label>
+          <label class="fld" style="flex:1;min-width:170px"><span>المدرسة</span><input class="input" id="stSchool" value="${esc(p.school || '')}"></label>
+        </div>
+        <label class="fld"><span>العنوان</span><input class="input" id="stAddress" value="${esc(p.address || '')}"></label>
+        <div class="row" style="gap:10px;align-items:center;margin-top:6px">
+          <button class="btn btn-primary" id="stSave">حفظ البيانات</button>
+          <span class="small muted" id="stMsg"></span>
+        </div>
+        <p class="tiny muted" style="margin-top:10px">رقم التليفون اللي بتدخل بيه: <span class="mono">${esc(u.phone || '')}</span> — تغييره محتاج كلام مع الإدارة.</p>
+      </div>
+
+      <div class="card card-pad" style="margin-top:14px">
+        <h3 style="margin-bottom:12px">تغيير الباسورد</h3>
+        <label class="fld"><span>الباسورد الحالي</span><input class="input" type="password" id="pwCur" autocomplete="current-password"></label>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <label class="fld" style="flex:1;min-width:170px"><span>الباسورد الجديد</span><input class="input" type="password" id="pwNew" autocomplete="new-password" placeholder="٨ حروف على الأقل"></label>
+          <label class="fld" style="flex:1;min-width:170px"><span>تأكيد الباسورد الجديد</span><input class="input" type="password" id="pwNew2" autocomplete="new-password" placeholder="اكتبه تاني"></label>
+        </div>
+        <div class="row" style="gap:10px;align-items:center;margin-top:6px">
+          <button class="btn btn-primary" id="pwSave">تغيير الباسورد</button>
+          <span class="small muted" id="pwMsg"></span>
+        </div>
+        <p class="tiny muted" style="margin-top:10px">لما تغيّر الباسورد، أي جهاز تاني مسجّل دخول بيتقفل تلقائيًا.</p>
+      </div>
+
+      <div class="card card-pad" style="margin-top:14px">
+        <h3 style="margin-bottom:8px">الربط بجوجل</h3>
+        <p class="small muted" id="gNote">${u.google ? 'حسابك مربوط بجوجل — تقدر تدخل بيه من صفحة الدخول.' : 'اربط حسابك بجوجل عشان تدخل بضغطة واحدة.'}</p>
+        <div id="gLink" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:14px">
+        <h3 style="margin-bottom:8px">مسح الحساب</h3>
+        <p class="small muted">${u.delete_requested_at ? 'طلب مسح حسابك وصل للإدارة — بيتنفّذ خلال ٧ أيام عمل. لو غيّرت رأيك اضغط «إلغاء الطلب».' : 'لو عايز تسيب المنصة وتمسح بياناتك، ابعت طلب مسح وهننفّذه خلال ٧ أيام عمل.'}</p>
+        <button class="btn btn-soft" id="stDelete" style="margin-top:10px">${u.delete_requested_at ? 'إلغاء الطلب' : 'طلب مسح الحساب'}</button>
+      </div>`),
+    after: () => {
+      const msg = $('#stMsg');
+      $('#stSave').onclick = async () => {
+        const btn = $('#stSave'); btn.disabled = true;
+        const r = await api('/me/profile', { body: {
+          name: $('#stName').value.trim(),
+          age: $('#stAge').value.trim(),
+          year: $('#stYear').value,
+          track: $('#stTrack').value,
+          governorate: $('#stGov').value,
+          school: $('#stSchool').value.trim(),
+          address: $('#stAddress').value.trim()
+        } });
+        btn.disabled = false;
+        if (r.error) { msg.textContent = r.error; return; }
+        AUTH.set(AUTH.token(), r.user);
+        save('user');
+        msg.textContent = 'اتحفظت';
+        toast('بياناتك اتحدّثت');
+      };
+
+      const pmsg = $('#pwMsg');
+      $('#pwSave').onclick = async () => {
+        const cur = $('#pwCur').value, n1 = $('#pwNew').value, n2 = $('#pwNew2').value;
+        if (n1.length < 8) { pmsg.textContent = 'الباسورد الجديد لازم ٨ حروف على الأقل'; return; }
+        if (n1 !== n2) { pmsg.textContent = 'الباسورد الجديد مش متطابق'; return; }
+        const btn = $('#pwSave'); btn.disabled = true;
+        const r = await api('/me/password', { body: { current: cur, next: n1 } });
+        btn.disabled = false;
+        if (r.error) { pmsg.textContent = r.error; return; }
+        $('#pwCur').value = ''; $('#pwNew').value = ''; $('#pwNew2').value = '';
+        pmsg.textContent = 'اتغيّر';
+        toast('الباسورد اتغيّر');
+      };
+
+      if (typeof mountGoogleButton === 'function' && !u.google) {
+        mountGoogleButton($('#gLink'), async (resp) => {
+          if (!resp || !resp.credential) return;
+          const note = $('#gNote');
+          const r = await api('/me/link-google', { body: { credential: resp.credential } });
+          if (r.error) { note.textContent = r.error; return; }
+          note.textContent = 'تم الربط بـ ' + (r.email || 'جوجل');
+          toast('اتربط بجوجل');
+        }).then((ok) => { if (!ok) { $('#gLink').style.display = 'none'; $('#gNote').textContent = 'الربط بجوجل هيتفعّل قريب.'; } });
+      } else if (u.google) {
+        $('#gLink').style.display = 'none';
+      }
+
+      $('#stDelete').onclick = async () => {
+        const on = !!u.delete_requested_at;
+        if (!on && !confirm('تبعت طلب مسح حسابك وكل بياناتك؟')) return;
+        const r = await api('/me/delete-request', { method: on ? 'DELETE' : 'POST', body: {} });
+        if (r.error) { toast(r.error); return; }
+        toast(on ? 'اتلغى الطلب' : 'الطلب وصل للإدارة');
+        await bootSession().catch(() => null);
+        render();
+      };
+    }
+  };
+};
+
 /* ---------------- dashboard ---------------- */
 VIEWS.dashboard = () => {
   const mine = coursesForMe(COURSES);
