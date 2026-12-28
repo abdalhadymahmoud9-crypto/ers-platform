@@ -688,3 +688,13 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
   .icon-btn {width: 36px; height: 36px}
   .nav-actions {gap: 6px}
 }
+
+/* ---------- سطر الدعم في الفوتر: عناصر تقدر تنكمش والرقم ينزل سطر لوحده ---------- */
+.footer-contact {flex-wrap: wrap; min-width: 0; row-gap: var(--s-1)}
+.footer-contact > * {min-width: 0; max-width: 100%}
+.footer-num {flex: 0 1 auto}
+@media (max-width: 460px) {
+  .footer-contact {gap: 4px 10px}
+  .footer-num {flex: 1 0 100%}
+  .footer-contact-label {flex: 0 0 auto}
+}

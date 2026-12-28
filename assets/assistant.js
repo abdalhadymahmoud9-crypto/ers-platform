@@ -409,19 +409,34 @@
     }).observe(app, { childList: true, subtree: true });
   }
 
-  /* الزر العايم بيختفي وهو فوق الفوتر، عشان ميقعدش على أي نص */
-  function hideOverFooter() {
-    var f = document.querySelector('.footer') || document.querySelector('footer');
-    if (!f || !window.IntersectionObserver) return;
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        fab.classList.toggle('salma-fab-away', e.isIntersecting && e.intersectionRatio > 0.25);
-      });
-    }, { threshold: [0, 0.25, 0.6] }).observe(f);
+  /* الزر العايم: بيختفي لو هيركب على أي زر أو شريط تشغيل أو الفوتر */
+  function fabGuard() {
+    var raf = 0;
+    var check = function () {
+      raf = 0;
+      if (!fab || !fab.isConnected) return;
+      var f = fab.getBoundingClientRect();
+      var zone = {l: f.left - 6, t: f.top - 6, r: f.right + 6, b: f.bottom + 6};
+      var hit = false;
+      var els = document.querySelectorAll('a.btn, button.btn, .codewin-foot, .code-run-bar, .salma-nope, .footer, .salma-form, .cta-row');
+      for (var i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        if (r.left < zone.r && r.right > zone.l && r.top < zone.b && r.bottom > zone.t) { hit = true; break; }
+      }
+      fab.classList.toggle('salma-fab-away', hit);
+    };
+    var onScroll = function () { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    var app = document.getElementById('app');
+    if (app && window.MutationObserver) new MutationObserver(onScroll).observe(app, { childList: true, subtree: true });
+    check();
+    window.__rahomaFabCheck = check;
   }
 
   function boot() {
-    build(); seedNotes(); deliver(); paintBadge(); hookDone(); injectLessonButton(); decorateStates(); watch(); hideOverFooter();
+    build(); seedNotes(); deliver(); paintBadge(); hookDone(); injectLessonButton(); decorateStates(); watch(); fabGuard();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
