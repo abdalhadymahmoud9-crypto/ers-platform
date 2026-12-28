@@ -10,8 +10,8 @@ const ar = (v) => String(v).replace(/[0-9]/g, (d) => AR_DIGITS[+d]);
 
 /* ---------- persistent state ---------- */
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('bug.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('bug.' + k, JSON.stringify(v)); } catch (e) {} }
+  get(k, d) { try { const v = localStorage.getItem('ers.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('ers.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
 const state = {
@@ -126,7 +126,7 @@ function footerHTML() {
     </div>
     <div class="footer-bottom">
       <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦ — المهندسة رحمة سامح</span>
-      <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">Designed by Abdalhady</a>
+      <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">تصميم عبدالهادي</a>
     </div>
   </div></footer>`;
 }

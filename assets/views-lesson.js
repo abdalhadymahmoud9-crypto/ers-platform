@@ -205,7 +205,7 @@ VIEWS.playground = () => ({
           </div>
         </div>
         <div class="card card-pad">
-          <div class="row-between" style="margin-bottom:12px"><h3>المخرجات</h3><span class="tag">terminal</span></div>
+          <div class="row-between" style="margin-bottom:12px"><h3>المخرجات</h3><span class="tag">الطرفية</span></div>
           <div class="editor-out" id="pgOut" style="min-height:280px;background:var(--code-bg);color:#BFEBD0">اضغط «شغّل» عشان تشوف النتيجة…</div>
         </div>
       </div>

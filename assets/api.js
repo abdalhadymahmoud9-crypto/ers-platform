@@ -6,18 +6,32 @@
 
 const API_BASE = 'https://bug-api.awwab-ai.workers.dev';
 
+/* migrate legacy 'bug.*' storage keys to 'ers.*' once, so nobody gets signed out */
+(function migrateLegacyKeys() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    for (const k of keys) {
+      if (!k || k.slice(0, 4) !== 'bug.') continue;
+      const target = 'ers.' + k.slice(4);
+      if (localStorage.getItem(target) == null) localStorage.setItem(target, localStorage.getItem(k));
+      localStorage.removeItem(k);
+    }
+  } catch (e) {}
+})();
+
 const AUTH = {
-  token() { try { return localStorage.getItem('bug.token') || ''; } catch (e) { return ''; } },
-  user() { try { return JSON.parse(localStorage.getItem('bug.authUser') || 'null'); } catch (e) { return null; } },
+  token() { try { return localStorage.getItem('ers.token') || ''; } catch (e) { return ''; } },
+  user() { try { return JSON.parse(localStorage.getItem('ers.authUser') || 'null'); } catch (e) { return null; } },
   set(token, user) {
     try {
-      localStorage.setItem('bug.token', token);
-      localStorage.setItem('bug.authUser', JSON.stringify(user));
+      localStorage.setItem('ers.token', token);
+      localStorage.setItem('ers.authUser', JSON.stringify(user));
     } catch (e) {}
     state.user = user ? Object.assign({}, user) : null;
   },
   clear() {
-    try { localStorage.removeItem('bug.token'); localStorage.removeItem('bug.authUser'); } catch (e) {}
+    try { localStorage.removeItem('ers.token'); localStorage.removeItem('ers.authUser'); } catch (e) {}
     state.user = null;
   },
   isStaff() { const u = AUTH.user(); return !!u && (u.role === 'admin' || u.role === 'teacher'); },
@@ -140,7 +154,7 @@ function bindLoginCard(onDone) {
 /* push whatever lives in this browser up to the server once per account */
 async function migrateLocalOnce() {
   if (!AUTH.token()) return null;
-  if (localStorage.getItem('bug.migrated.' + (AUTH.user() || {}).id)) return null;
+  if (localStorage.getItem('ers.migrated.' + (AUTH.user() || {}).id)) return null;
   const payload = {
     codes: LS.get('codes', []),
     progress: LS.get('done', []),
@@ -148,7 +162,7 @@ async function migrateLocalOnce() {
   };
   const r = await api('/migrate', { body: payload });
   if (!r.error) {
-    try { localStorage.setItem('bug.migrated.' + (AUTH.user() || {}).id, '1'); } catch (e) {}
+    try { localStorage.setItem('ers.migrated.' + (AUTH.user() || {}).id, '1'); } catch (e) {}
   }
   return r;
 }
