@@ -260,7 +260,7 @@ async function openaiChat(url, key, model, system, contents, extraHeaders, ms) {
 
 async function callWorkersAI(env, system, contents) {
   if (!env.AI) return { ok: false, error: "no binding" };
-  var models = ["@cf/meta/llama-3.1-8b-instruct"];
+  var models = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/ibm-granite/granite-4.0-h-micro", "@cf/meta/llama-4-scout-17b-16e-instruct"];
   var lastErr = "";
   for (var i = 0; i < models.length; i++) {
     try {
