@@ -9,6 +9,14 @@ function dashShell(active, content) {
 function userName() { return (state.user && state.user.name) ? state.user.name : 'صديقنا'; }
 
 
+/* صفحات لسه مش متاحة: المسار بيفضل شغّال بحالة فاضية صريحة، واللينكات مخفية من السايدبار */
+function soonView(key, title, sub) {
+  return {
+    main: dashShell(key, `<div class="card card-pad" style="max-width:640px">${emptyState({ icon: 'grid', title: title, sub: sub })}</div>`),
+    after: () => {}
+  };
+}
+
 /* ---------------- settings ---------------- */
 VIEWS.settings = () => {
   const u = (typeof AUTH !== 'undefined' && AUTH.user()) || state.user || {};
@@ -165,7 +173,6 @@ VIEWS.dashboard = () => {
           <div style="font-weight:800;font-size:18px">مفيش حصة مجدولة دلوقتي</div>
           <div class="small muted">أول ما م. رحمة تنزّل حصة جديدة هتلاقيها هنا.</div>
         </div>
-        <a class="btn btn-soft" href="/bookings">احجز حصة فردية</a>
       </div>
 
       <div class="section-head" style="margin-top:24px"><h2 class="section-title">كورساتي</h2><a class="link small" href="/my-courses">عرض الكل ←</a></div>
@@ -247,47 +254,8 @@ VIEWS['my-courses'] = () => {
 };
 
 /* ---------------- results ---------------- */
-VIEWS.results = () => {
-  const rows = !EXAMS.length ? `<tr><td colspan="5" class="muted small" style="text-align:center;padding:24px">مفيش نتايج لسه.</td></tr>` : EXAMS.map((e) => `<tr>
-    <td class="strong">${esc(e.name)}</td>
-    <td>${esc(e.course)}</td>
-    <td class="nowrap">${esc(e.date)}</td>
-    <td class="nowrap">${esc(e.score)} من ${esc(e.total)}</td>
-    <td><span class="tag ${e.grade === 'ممتاز' ? 'ok' : 'pink'}">${esc(e.grade)}</span></td>
-  </tr>`).join('');
-  return {
-    main: dashShell('results', `
-      <div class="row-between wrap-row" style="margin-bottom:16px">
-        <div><h1>نتائجي</h1><p class="small muted">كل امتحاناتك ودرجاتك في مكان واحد.</p></div>
-      </div>
-
-      <div class="card card-pad" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div style="width:96px;height:96px;border-radius:18px;background:var(--primary-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--primary);flex:0 0 auto"><div style="font-size:25px;font-weight:800;line-height:30px">${ar(87)}٪</div><div class="tiny" style="font-weight:700">المعدل العام</div></div>
-        <div style="flex:1;min-width:200px">
-          <div style="font-weight:800;font-size:18px">ممتاز! مستواك في تقدّم مستمر</div>
-          <div class="progress-row" style="margin-top:12px"><div class="progress"><span style="width:87%"></span></div><span class="pct">${ar(87)}٪ من إجمالي الدرجات</span></div>
-        </div>
-      </div>
-
-      <div class="grid grid-3" style="margin-top:16px">
-        <div class="stat"><div class="label">متوسط الدرجات</div><div class="value">0<small>٪</small></div></div>
-        <div class="stat"><div class="label">امتحانات خلصتها</div><div class="value">${ar(14)}</div></div>
-        <div class="stat"><div class="label">أعلى درجة</div><div class="value">${ar(98)}</div></div>
-      </div>
-
-      <div class="card card-pad" style="margin-top:16px">
-        <h3 style="margin-bottom:16px">تقدّمك في الكورسات</h3>
-        ${[['أساسيات البرمجة', 92], ['بايثون للمبتدئين', 85], ['مدخل الأمن السيبراني', 78]].map(([t, p]) => `<div class="progress-row" style="margin-bottom:12px"><span class="small" style="min-width:150px">${t}</span><div class="progress"><span style="width:${p}%"></span></div><span class="pct">${ar(p)}٪</span></div>`).join('')}
-      </div>
-
-      <div class="card" style="margin-top:16px;overflow:hidden">
-        <div style="padding:16px 16px 8px"><h3>سجل الامتحانات</h3></div>
-        <div class="table-wrap"><table class="table"><thead><tr><th>الامتحان</th><th>الكورس</th><th>التاريخ</th><th>الدرجة</th><th>التقييم</th></tr></thead><tbody>${rows}</tbody></table></div>
-      </div>
-    `),
-    after: () => {}
-  };
-};
+VIEWS.results = () => soonView('results', 'النتائج لسه مش متاحة',
+  'درجاتك في امتحانات المنصة هتظهر هنا أول ما أول امتحان يتصحّح. لحد ساعتها تقدر تتابع تقدّمك من «كورساتي».');
 
 /* ---------------- community (per course) ---------------- */
 function fmtDay(iso) {
@@ -415,17 +383,8 @@ VIEWS.messages = () => ({
 
 /* ---------------- store ---------------- */
 /* ---------------- store ---------------- */
-VIEWS.store = () => ({
-  main: dashShell('store', `
-    <div style="margin-bottom:16px"><h1>المتجر</h1><p class="small muted">كتب ومذكرات وأدوات المذاكرة.</p></div>
-    <div class="card card-pad">
-      <div style="font-weight:800;margin-bottom:4px">المتجر لسه مش فاتح</div>
-      <p class="small muted">مفيش أي حاجة للبيع دلوقتي، ومفيش أي مبلغ بيتحصّل من المنصة. أول ما تتوفّر الكتب والمذكرات هتلاقيها هنا بأسعارها الحقيقية.</p>
-      <a class="btn btn-outline" style="margin-top:16px" href="/library">شوف المكتبة</a>
-    </div>
-  `),
-  after: () => {}
-});
+VIEWS.store = () => soonView('store', 'المتجر لسه مش فاتح',
+  'مفيش أي حاجة للبيع دلوقتي، ومفيش أي مبلغ بيتحصّل من المنصة. أول ما الكتب والمذكرات تتوفّر هتلاقيها هنا بأسعارها الحقيقية.');
 
 /* ---------------- activate ---------------- */
 VIEWS.activate = () => ({
@@ -528,144 +487,20 @@ VIEWS.notes = () => {
 
 /* ---------------- invoices ---------------- */
 /* ---------------- invoices ---------------- */
-VIEWS.invoices = () => ({
-  main: dashShell('invoices', `
-    <div style="margin-bottom:16px"><h1>الفواتير</h1><p class="small muted">كل مدفوعاتك وسجل الفواتير.</p></div>
-    <div class="grid grid-3" style="margin-bottom:16px">
-      <div class="stat"><div class="label">إجمالي المدفوع</div><div class="value">${ar(0)}<small> ج.م</small></div></div>
-      <div class="stat"><div class="label">فواتير مدفوعة</div><div class="value">${ar(0)}</div></div>
-      <div class="stat"><div class="label">متأخر</div><div class="value" style="color:var(--warn)">${ar(0)}<small> ج.م</small></div></div>
-    </div>
-    <div class="card" style="overflow:hidden"><div class="table-wrap"><table class="table">
-      <thead><tr><th>رقم الفاتورة</th><th>الكورس</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead>
-      <tbody>${!INVOICES.length ? `<tr><td colspan="6" class="muted small" style="text-align:center;padding:24px">مفيش فواتير لسه.</td></tr>` : INVOICES.map((v) => `<tr>
-        <td class="mono">${esc(v.no)}</td><td class="strong">${esc(v.course)}</td><td class="nowrap">${esc(v.date)}</td>
-        <td>${esc(v.amount)}</td><td><span class="tag ${v.status === 'مدفوع' ? 'ok' : 'warn'}">${esc(v.status)}</span></td>
-        <td><button class="btn btn-sm btn-soft" data-inv="${esc(v.no)}">عرض</button></td>
-      </tr>`).join('')}</tbody>
-    </table></div></div>
-  `),
-  after() {
-    $$('[data-inv]').forEach((b) => b.onclick = () => {
-      const v = INVOICES.find((x) => x.no === b.dataset.inv);
-      openModal(`<h3>فاتورة ${esc(v.no)}</h3><p class="small muted" style="margin:8px 0 16px">${esc(v.date)}</p>
-        <div class="list-row"><span class="muted small">الكورس</span><span class="spacer"></span><span style="font-weight:700">${esc(v.course)}</span></div>
-        <div class="list-row"><span class="muted small">المبلغ</span><span class="spacer"></span><span style="font-weight:700">${esc(v.amount)}</span></div>
-        <div class="list-row"><span class="muted small">الحالة</span><span class="spacer"></span><span class="tag ${v.status === 'مدفوع' ? 'ok' : 'warn'}">${esc(v.status)}</span></div>
-        <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="toast('بدأ تحميل الفاتورة');closeModal()">تحميل PDF</button>`);
-    });
-  }
-});
+VIEWS.invoices = () => soonView('invoices', 'الفواتير لسه مش متاحة',
+  'سجل المدفوعات هيتعرض هنا أول ما يبقى فيه مدفوعات على حسابك.');
 
 /* ---------------- downloads ---------------- */
-VIEWS.downloads = () => ({
-  main: dashShell('downloads', `
-    <div style="margin-bottom:16px"><h1>التحميلات</h1><p class="small muted">مذكرات وشيتات وكود المشاريع.</p></div>
-    <div class="card" style="overflow:hidden"><div class="table-wrap"><table class="table">
-      <thead><tr><th>الملف</th><th>النوع</th><th>الكورس</th><th>التاريخ</th><th>الحجم</th><th></th></tr></thead>
-      <tbody>${!DOWNLOADS.length ? `<tr><td colspan="6" class="muted small" style="text-align:center;padding:24px">مفيش ملفات لسه.</td></tr>` : DOWNLOADS.map((d) => `<tr>
-        <td><div class="row" style="gap:12px"><span class="ico" style="width:34px;height:34px;border-radius:9px;background:var(--surface-3);color:var(--primary);display:grid;place-items:center">${ICON.file}</span><span class="strong">${esc(d.name)}</span></div></td>
-        <td><span class="tag">${esc(d.type)}</span></td><td>${esc(d.course)}</td><td class="nowrap">${esc(d.date)}</td><td class="mono">${esc(d.size)}</td>
-        <td><button class="btn btn-sm btn-soft" data-dl="${esc(d.file)}">${ICON.download} تحميل</button></td>
-      </tr>`).join('')}</tbody>
-    </table></div></div>
-  `),
-  after() {
-    $$('[data-dl]').forEach((b) => b.onclick = () => downloadFile(b.dataset.dl));
-  }
-});
-
-function downloadFile(name) {
-  const body = 'E.RS — أكاديمية البرمجة\n' + name + '\n\n' + 'هذا ملف تجريبي من منصة E.RS.\nالمحتوى الكامل متاح داخل الحصة على المنصة.\n';
-  const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name.replace(/\.(md|txt)$/, '') + '.txt';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  toast('بدأ التحميل');
-}
+VIEWS.downloads = () => soonView('downloads', 'التحميلات لسه مش متاحة',
+  'ملفات الحصص والمذكرات هتتاح للتحميل من هنا أول ما م. رحمة تنزّلها.');
 
 /* ---------------- bookings ---------------- */
-VIEWS.bookings = () => {
-  const list = state.bookings || BOOKINGS;
-  return {
-    main: dashShell('bookings', `
-      <div class="row-between wrap-row" style="margin-bottom:16px">
-        <div><h1>حجوزاتي</h1><p class="small muted">حصص فردية مع المدرسين.</p></div>
-        <button class="btn btn-primary" id="newBooking">${ICON.plus} احجز حصة</button>
-      </div>
-      <div class="grid grid-3">
-        ${!list.length ? `<div class="card card-pad" style="grid-column:1/-1"><div style="font-weight:800;margin-bottom:4px">مفيش حجوزات لسه</div><p class="small muted">اختار ميعاد مع م. رحمة من الزرار اللي تحت.</p></div>` : ''}
-        ${list.map((b, i) => `<article class="card card-pad">
-          <div class="row" style="gap:12px;margin-bottom:12px"><div class="avatar">${esc(b.teacher[0])}</div><div><div style="font-weight:800">${esc(b.teacher)}</div><div class="tiny muted">${esc(b.mode)}</div></div></div>
-          <div class="list-row" style="padding:8px 0"><span class="tiny muted">الحصة</span><span class="spacer"></span><span class="small" style="font-weight:700">${esc(b.subject)}</span></div>
-          <div class="list-row" style="padding:8px 0"><span class="tiny muted">التاريخ</span><span class="spacer"></span><span class="small">${esc(b.date)}</span></div>
-          <div class="list-row" style="padding:8px 0;border-bottom:0"><span class="tiny muted">الوقت</span><span class="spacer"></span><span class="small">${esc(b.time)}</span></div>
-          <button class="btn btn-danger btn-block" style="margin-top:12px" data-cancel="${i}">إلغاء الحجز</button>
-        </article>`).join('')}
-        <button class="dashed" id="newBooking2">${ICON.cal}<div style="margin-top:8px;font-weight:800">احجز حصة</div></button>
-      </div>
-    `),
-    after() {
-      const open = () => openModal(`
-        <h3>احجز حصة</h3><p class="small muted" style="margin:8px 0 16px">اختار المدرس والموعد المناسب.</p>
-        <div class="field"><label>المدرس</label><select class="input" id="bTeacher">${TEACHERS.map((t) => `<option>${t.name}</option>`).join('')}</select></div>
-        <div class="field"><label>الموضوع</label><input class="input" id="bSubject" placeholder="مثال: مراجعة الشروط"></div>
-        <div class="field"><label>اليوم</label><select class="input" id="bDate"><option>السبت ٢ يناير</option><option>الاثنين ٤ يناير</option><option>الأربعاء ٦ يناير</option></select></div>
-        <div class="field"><label>الوقت</label><select class="input" id="bTime"><option>٤:٠٠ م — ٥:٠٠ م</option><option>٥:٣٠ م — ٦:٣٠ م</option><option>٧:٠٠ م — ٨:٠٠ م</option></select></div>
-        <button class="btn btn-primary btn-block" id="saveBooking">تأكيد الحجز</button>`);
-      $('#newBooking').onclick = open;
-      $('#newBooking2').onclick = open;
-      const bind = () => {
-        const b = $('#saveBooking');
-        if (!b) return;
-        b.onclick = () => {
-          const item = { teacher: $('#bTeacher').value, subject: $('#bSubject').value.trim() || 'حصة مراجعة', date: $('#bDate').value, time: $('#bTime').value, mode: 'أونلاين' };
-          state.bookings = [item].concat(state.bookings || BOOKINGS);
-          save('bookings'); closeModal(); render(); toast('تم تأكيد الحجز');
-        };
-      };
-      $('#newBooking').onclick = () => { open(); bind(); };
-      $('#newBooking2').onclick = () => { open(); bind(); };
-      $$('[data-cancel]').forEach((b) => b.onclick = () => {
-        const i = +b.dataset.cancel;
-        const cur = state.bookings || BOOKINGS.slice();
-        cur.splice(i, 1);
-        state.bookings = cur;
-        save('bookings'); render(); toast('اتلغى الحجز');
-      });
-    }
-  };
-};
+VIEWS.bookings = () => soonView('bookings', 'حجز الحصص لسه مش متاح أونلاين',
+  'الحجز أونلاين بيتجهّز دلوقتي. لحد ساعتها كلّم م. رحمة مباشرة عشان تظبط ميعاد حصة فردية.');
 
 /* ---------------- live ---------------- */
-VIEWS.live = () => ({
-  main: dashShell('live', `
-    <div style="margin-bottom:16px"><h1>البث المباشر</h1><p class="small muted">حصص مباشرة مع المدرسين — اسأل في الوقت الحقيقي.</p></div>
-    <div class="live-grid">
-      <div>
-        <div class="player-shell vertical">
-          ${videoPlayer({ src: MEDIA.liveFile, label: 'إعادة آخر بث', vertical: true })}
-        </div>
-        <div class="card card-pad" style="margin-top:16px">
-          <div class="row" style="gap:8px;margin-bottom:8px"><span class="tag">${ICON.live} بث مباشر</span></div>
-          <h2>مفيش بث شغّال دلوقتي</h2>
-          <p class="small muted" style="margin-top:8px">لما يبدأ بث جديد هتلاقيه هنا، وهنبعتلك تنبيه.</p>
-        </div>
-      </div>
-      <aside>
-        <div class="card card-pad">
-          <h3 style="margin-bottom:12px">بثوث قادمة</h3>
-          ${LIVE.slice(1).map((l) => `<div class="list-row"><div class="ico">${ICON.video}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${esc(l.title)}</div><div class="tiny muted">${esc(l.when)}</div></div></div>`).join('') || '<p class="small muted" style="padding:8px 0">مفيش بثوث مجدولة.</p>'}
-          <button class="btn btn-soft btn-block" style="margin-top:12px" onclick="toast('هنبعتلك تنبيه قبل البث')">${ICON.bell} ذكّرني</button>
-        </div>
-      </aside>
-    </div>
-  `),
-  after: () => {}
-});
+VIEWS.live = () => soonView('live', 'البث المباشر لسه مش متاح',
+  'لما يبدأ بث جديد هيوصلك تنبيه في «الرسائل»، وهتلاقي لينك الحضور هنا.');
 
 /* ---------------- grades / tracks ---------------- */
 VIEWS.grades = () => {

@@ -72,7 +72,6 @@ function headerHTML(active) {
       ${NAV.map(([href, label, key]) => `<a href="${href}" class="${active === key ? 'active' : ''}">${label}</a>`).join('')}
       ${user ? `<a href="/dashboard">لوحتي</a>` : ''}
       <a class="nav-mobile-only" href="/search">البحث</a>
-      <a class="nav-mobile-only" href="/store">المتجر والسلة</a>
       ${user
         ? `<a class="nav-mobile-only" href="/dashboard">حسابي</a>`
         : `<a class="nav-mobile-only" href="/login">تسجيل الدخول</a><a class="nav-mobile-only" href="/signup">ابدأ مجانًا</a>`}
@@ -80,7 +79,6 @@ function headerHTML(active) {
     <div class="nav-actions">
       <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع">${state.theme === 'dark' ? ICON.sun : ICON.moon}</button>
       <a class="icon-btn nav-extra" href="/search" aria-label="بحث">${ICON.search}</a>
-      <a class="icon-btn nav-extra" href="/store" aria-label="السلة" style="position:relative">${ICON.cart}${state.cart.length ? `<span style="position:absolute;top:-4px;inset-inline-start:-4px;background:var(--primary);color:#fff;font-size:12px;font-weight:800;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center">${state.cart.length}</span>` : ''}</a>
       ${user
         ? `<a class="btn btn-primary btn-login" href="/dashboard">حسابي</a>
            <button class="icon-btn" id="logoutBtn" aria-label="خروج">${ICON.logout}</button>`
@@ -95,15 +93,9 @@ const SIDE = [
   ['#/dashboard', 'لوحتي', 'grid', 'dashboard'],
   ['#/messages', 'الرسائل', 'bell', 'messages'],
   ['#/my-courses', 'كورساتي', 'play', 'mycourses'],
-  ['#/results', 'نتائجي', 'chart', 'results'],
   ['#/community', 'المجتمع', 'users', 'community'],
-  ['#/store', 'المتجر', 'cart', 'store'],
-  ['#/live', 'البث المباشر', 'live', 'live'],
-  ['#/bookings', 'الحجوزات', 'cal', 'bookings'],
-  ['#/downloads', 'التحميلات', 'download', 'downloads'],
   ['#/activate', 'كود التفعيل', 'ticket', 'activate'],
   ['#/notes', 'مذكراتي', 'notebook', 'notes'],
-  ['#/invoices', 'الفواتير', 'file', 'invoices'],
   ['#/playground', 'ساحة الكود', 'code', 'playground'],
   ['#/settings', 'الإعدادات', 'gear', 'settings']
 ];

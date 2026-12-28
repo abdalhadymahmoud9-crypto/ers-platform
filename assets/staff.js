@@ -156,7 +156,6 @@ ST.overview = () => {
       <a class="card card-pad quick-card" href="#/courses">${ICON.book}<div><div class="qc-t">الكورسات</div><div class="qc-s">${ar(courses.length)} كورس</div></div></a>
       <a class="card card-pad quick-card" href="#/lessons">${ICON.video}<div><div class="qc-t">الحصص</div><div class="qc-s">${ar(staffLessonCount())} حصة</div></div></a>
       <a class="card card-pad quick-card" href="#/students">${ICON.users}<div><div class="qc-t">الطلاب</div><div class="qc-s">${STUDENTS === null ? '…' : ar(STUDENTS.length) + ' طالب'}</div></div></a>
-      <a class="card card-pad quick-card" href="#/results">${ICON.chart}<div><div class="qc-t">النتايج</div><div class="qc-s">درجات الاختبارات</div></div></a>
     </div>
     <div class="card" style="margin-top:16px;overflow:hidden">
       <div style="padding:16px 16px 4px"><h3>آخر الحصص</h3></div>

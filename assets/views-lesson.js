@@ -95,8 +95,7 @@ VIEWS.lesson = ([courseId, lessonId]) => {
               </div>` : ''}
               <div class="row wrap-row" style="margin-top:16px;gap:12px">
                 <button class="btn btn-primary" id="markDone">${ICON.check} ${isDone ? 'مكتملة' : 'خلصت الحصة'}</button>
-                ${next ? `<a class="btn btn-outline" href="/lesson/${c.id}/${next.id}">الحصة الجاية</a>` : `<a class="btn btn-outline" href="/results">شوف نتائجك</a>`}
-                <a class="btn btn-soft" href="/downloads">${ICON.download} مذكرة الحصة</a>
+                ${next ? `<a class="btn btn-outline" href="/lesson/${c.id}/${next.id}">الحصة الجاية</a>` : ''}
               </div>
             </div>
 
