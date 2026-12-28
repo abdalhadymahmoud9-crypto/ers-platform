@@ -27,6 +27,8 @@ var SESSION_DAYS = 30;
 var MAX_ATTEMPTS = 5;
 var ATTEMPT_WINDOW_MIN = 15;
 var ITER = 1e5;
+/* المسار ثابت لكل الطلبة — السيرفر هو اللي بيحطه، ومفيش أي طريقة لتغييره من العميل */
+var STUDENT_TRACK = "\u0647\u0646\u062f\u0633\u0629 \u0648\u0628\u0631\u0645\u062c\u0629";
 function b64urlToBytes(str) {
   const s = String(str).replace(/-/g, "+").replace(/_/g, "/");
   const pad = s.length % 4 ? "=".repeat(4 - s.length % 4) : "";
@@ -338,11 +340,11 @@ async function handle(req, env) {
     if (exists) {
       await env.DB.prepare("UPDATE users SET name = ?, pw_hash = ?, pw_salt = ?, pw_iter = ? WHERE id = ?").bind(name, hash, salt, ITER, userId).run();
     } else {
-      await env.DB.prepare("INSERT INTO users(id, phone, name, role, pw_hash, pw_salt, pw_iter, created_at) VALUES (?,?,?,?,?,?,?,?)").bind(userId, p, name, "student", hash, salt, ITER, nowISO()).run();
+      await env.DB.prepare("INSERT INTO users(id, phone, name, role, pw_hash, pw_salt, pw_iter, profile, created_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(userId, p, name, "student", hash, salt, ITER, JSON.stringify({ track: STUDENT_TRACK }), nowISO()).run();
     }
     await logAttempt(env, p, ip, 1);
     const sess = await issueSession(env, userId, req.headers.get("User-Agent"));
-    return json({ ok: true, ...sess, user: { id: userId, phone: p, name, role: "student", profile_complete: false, google: false } }, 200, origin);
+    return json({ ok: true, ...sess, user: { id: userId, phone: p, name, role: "student", profile: { track: STUDENT_TRACK }, profile_complete: false, google: false } }, 200, origin);
   }
   if (path === "/auth/google" && method === "POST") {
     const b = await body(req);
@@ -399,6 +401,7 @@ async function handle(req, env) {
       profile = me.profile ? JSON.parse(me.profile) : null;
     } catch (e) {
     }
+    if (me.role === "student") profile = Object.assign({}, profile || {}, { track: STUDENT_TRACK });
     return json({ user: { id: me.id, phone: me.phone, name: me.name, role: me.role, email: me.email || "", google: !!me.google_sub, profile, profile_complete: !!me.profile_complete, delete_requested_at: me.delete_requested_at || "", must_change_pw: !!me.must_change_pw } }, 200, origin);
   }
   if (!me)
@@ -427,7 +430,7 @@ async function handle(req, env) {
       address: clean(b.address, 200),
       age: clean(b.age, 3),
       year: clean(b.year, 40),
-      track: clean(b.track, 60),
+      track: me.role === "student" ? STUDENT_TRACK : clean(b.track, 60),
       governorate: clean(b.governorate, 60),
       school: clean(b.school, 120)
     };

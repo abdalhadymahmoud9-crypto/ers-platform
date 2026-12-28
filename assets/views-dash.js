@@ -91,7 +91,6 @@ VIEWS.settings = () => {
           name: $('#stName').value.trim(),
           age: $('#stAge').value.trim(),
           year: $('#stYear').value,
-          track: p.track || '',
           governorate: $('#stGov').value,
           school: $('#stSchool').value.trim(),
           address: $('#stAddress').value.trim()

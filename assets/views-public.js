@@ -653,7 +653,6 @@ VIEWS.welcome = () => {
             name: $('#pfName').value.trim(),
             age: $('#pfAge').value.trim(),
             year: $('#pfYear').value,
-            track: p.track || '',
             governorate: $('#pfGov').value,
             school: $('#pfSchool').value.trim(),
             address: $('#pfAddress').value.trim()
