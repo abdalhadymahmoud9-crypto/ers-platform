@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 VER=$(date +%Y%m%d%H%M%S)
 rm -rf dist && mkdir -p dist
 cp -r index.html staff assets robots.txt sitemap.xml _redirects \
-      google19d5d602168f1cc5.html dist/
+      404.html google19d5d602168f1cc5.html dist/
 python3 - "$VER" <<'PY'
 import re, sys, pathlib
 ver = sys.argv[1]
