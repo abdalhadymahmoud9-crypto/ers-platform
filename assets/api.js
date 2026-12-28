@@ -92,7 +92,7 @@ function bindLoginCard(onDone) {
     $('#lgBtn').textContent = 'إنشاء الباسورد والدخول';
     const n = $('#lgNote');
     n.style.display = '';
-    n.textContent = 'أول دخول للرقم ده (' + (name || '') + ') — اختار باسورد ٨ حروف على الأقل، وهيتحفظ مشفّر.';
+    n.textContent = 'أول دخول للرقم ده' + (name ? ' (' + name + ')' : '') + ' — اختار باسورد ٨ حروف على الأقل، وهيتحفظ مشفّر.';
   };
 
   $('#lgPhone').onblur = async () => {

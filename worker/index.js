@@ -207,6 +207,10 @@ async function handle(req, env) {
   if (method === "OPTIONS")
     return new Response(null, { status: 204, headers: cors(origin) });
   if (path === "/bootstrap" && method === "POST") {
+    /* مش مفتوح للعامة: لازم توكن في الهيدر يطابق env.BOOTSTRAP_TOKEN */
+    const bootTok = req.headers.get("x-bootstrap-token") || "";
+    if (!env.BOOTSTRAP_TOKEN || bootTok !== env.BOOTSTRAP_TOKEN)
+      return json({ error: "\u063a\u064a\u0631 \u0645\u0633\u0645\u0648\u062d" }, 403, origin);
     try {
       const probe = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='users'").first();
       if (probe)
@@ -240,15 +244,16 @@ async function handle(req, env) {
     return json(out, 200, origin);
   }
   if (path === "/" || path === "/health") {
-    const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
-    return json({ ok: true, service: "bug-api", users: c ? c.n : 0 }, 200, origin);
+    /* مفيش أرقام ولا إحصائيات للعامة — بس إن الخدمة شغالة */
+    return json({ ok: true, service: "e-rs-api" }, 200, origin);
   }
   if (path === "/auth/status" && method === "POST") {
     const { phone } = await body(req);
     const p = normPhone(phone);
     const allowed = !!ALLOWED[p];
-    const u = await env.DB.prepare("SELECT pw_hash, name, role FROM users WHERE phone = ?").bind(p).first();
-    return json({ allowed, hasPassword: !!(u && u.pw_hash), role: u ? u.role : ALLOWED[p] ? ALLOWED[p].role : null, name: u ? u.name : ALLOWED[p] ? ALLOWED[p].name : "" }, 200, origin);
+    /* الاسم والدور ميتنقلوش قبل تسجيل الدخول: الواجهة بتاخدهم من /me أو من رد /auth/login */
+    const u = await env.DB.prepare("SELECT pw_hash FROM users WHERE phone = ?").bind(p).first();
+    return json({ allowed, hasPassword: !!(u && u.pw_hash) }, 200, origin);
   }
   if (path === "/auth/set-password" && method === "POST") {
     const { phone, password, name } = await body(req);
