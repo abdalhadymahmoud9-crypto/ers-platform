@@ -1,3 +1,4 @@
+import { handleAssistant } from "./assistant.js";
 
 var ALLOWED = {
   "+201099058532": { role: "admin", name: "\u0639\u0628\u062F\u0627\u0644\u0647\u0627\u062F\u064A" },
@@ -218,6 +219,9 @@ async function handle(req, env) {
   const method = req.method;
   if (method === "OPTIONS")
     return new Response(null, { status: 204, headers: cors(origin) });
+  /* سلمى — المساعدة التفاعلية */
+  if (path === "/assistant" || path === "/assistant/health")
+    return handleAssistant(req, env, origin);
   if (path === "/bootstrap" && method === "POST") {
     /* مش مفتوح للعامة: لازم توكن في الهيدر يطابق env.BOOTSTRAP_TOKEN */
     const bootTok = req.headers.get("x-bootstrap-token") || "";
