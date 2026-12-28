@@ -26,6 +26,7 @@ VIEWS.settings = () => {
   const opt = (list, cur) => list.map((x) => `<option${x === cur ? ' selected' : ''}>${x}</option>`).join('');
   return {
     main: dashShell('settings', `
+      ${u.must_change_pw ? `<div class="card card-pad" style="margin-bottom:14px;border-color:#f0c9a0;background:#fff8ef"><b>لازم تغيّر الباسورد.</b> <span class="small">الباسورد اللي بتدخل بيه مؤقت — غيّره دلوقتي من كارت «تغيير الباسورد» اللي تحت.</span></div>` : ''}
       <div class="page-head" style="padding:6px 0 14px"><h1>الإعدادات</h1><p>بياناتك، باسوردك، وربط حسابك بجوجل.</p></div>
 
       <div class="card card-pad">
@@ -68,6 +69,15 @@ VIEWS.settings = () => {
         <h3 style="margin-bottom:8px">الربط بجوجل</h3>
         <p class="small muted" id="gNote">${u.google ? 'حسابك مربوط بجوجل — تقدر تدخل بيه من صفحة الدخول.' : 'اربط حسابك بجوجل عشان تدخل بضغطة واحدة.'}</p>
         <div id="gLink" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:14px">
+        <h3 style="margin-bottom:8px">محتاج مساعدة؟</h3>
+        <p class="small muted">لو فيه مشكلة في حسابك أو في كود التفعيل، كلّمنا مباشرة:</p>
+        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+          <a class="btn btn-soft" href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>
+          <a class="btn btn-soft" href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener" dir="ltr">واتساب ${esc(CONTACT.whatsappDisplay)}</a>
+        </div>
       </div>
 
       <div class="card card-pad" style="margin-top:14px">

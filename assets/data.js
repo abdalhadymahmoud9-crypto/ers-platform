@@ -3,6 +3,13 @@
    Real content used by the whole site (courses, lessons, teachers…)
    ============================================================ */
 
+/* بيانات التواصل — مكان واحد بس. أي تغيير هنا بيظهر في صفحة «تواصل» والإعدادات والشروط والخصوصية. */
+const CONTACT = {
+  email: 'abdalhadymahmoud9@gmail.com',
+  whatsapp: '+201554336448',
+  whatsappDisplay: '+20 155 433 6448'
+};
+
 const ICON = {
   code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>',
   python: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.8 0-4.5 1-4.5 3v2h5v1.5H6C4 9.5 3 11 3 13.5S4 18 6 18h1.5v-2.5c0-2 1.2-3.5 3.5-3.5h4c1.8 0 3-1.2 3-3V6c0-2-1.7-3-4-3z"/><path d="M9.6 5.6h.01"/><path d="M12 21c2.8 0 4.5-1 4.5-3v-2h-5v-1.5H18c2 0 3-1.5 3-4S20 7 18 7h-1.5v2.5c0 2-1.2 3.5-3.5 3.5h-4c-1.8 0-3 1.2-3 3v3c0 2 1.7 3 4 3z"/><path d="M14.4 18.4h.01"/></svg>',

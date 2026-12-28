@@ -360,7 +360,7 @@ VIEWS.terms = () => ({
         ['٤. الدفع والاسترجاع', 'الاشتراكات تُدفع مقدّمًا لكل ترم. يمكن طلب استرجاع كامل خلال ٧ أيام من الدفع لو لم تشاهد أكثر من حصتين.'],
         ['٥. التعديلات على الخدمة', 'قد نضيف أو نعدّل ميزات المنصة أو مواعيد البث. أي تغيير مؤثر بنبلّغ بيه الطلبة قبل تنفيذه.']
       ].map(([t, b]) => `<div style="padding:16px 0;border-bottom:1px solid var(--line-2)"><h3 style="margin-bottom:8px">${t}</h3><p class="small muted">${b}</p></div>`).join('')}
-      <p class="form-note" style="margin-top:16px">لو عندك سؤال عن الشروط، اكتب لنا من صفحة «انضم لينا».</p>
+      <p class="form-note" style="margin-top:16px">لو عندك سؤال عن الشروط، كلّمنا على <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a> أو واتساب <a href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener" dir="ltr">${esc(CONTACT.whatsappDisplay)}</a>.</p>
     </div>
   </div></section>`
 });
@@ -400,15 +400,16 @@ VIEWS.contact = () => ({
       const r = await api('/public-info', { keepSession: true });
       if (r && !r.error) info = r;
     } catch (e) {}
-    if (!info) return;
-    const phone = String(info.contact_phone || '').replace(/[^\d+]/g, '');
-    const email = String(info.contact_email || '').trim();
+    const phone = String((info && info.contact_phone) || CONTACT.whatsapp).replace(/[^\d+]/g, '');
+    const email = String((info && info.contact_email) || CONTACT.email).trim();
     const btns = [];
     if (phone) btns.push(`<a class="btn btn-primary" href="https://wa.me/${phone.replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب</a>`);
     if (email) btns.push(`<a class="btn btn-soft" href="mailto:${email}">إيميل</a>`);
     if (btns.length) {
       box.innerHTML = btns.join('');
-      if (body) body.textContent = 'لو مش قادر تدخل على حسابك، كلّمنا على:';
+      if (body) body.innerHTML = 'لو مش قادر تدخل على حسابك، كلّمنا على:'
+        + `<br><span class="mono" dir="ltr">${esc(CONTACT.email)}</span>`
+        + ` · <span class="mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>`;
     }
   }
 });

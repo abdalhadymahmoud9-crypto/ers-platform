@@ -266,7 +266,7 @@ ST.students = () => {
       <td>${esc(pr.school || '—')}</td>
       <td class="mono">${ar(st.done || 0)}</td>
       <td class="muted">${esc((st.last_login || st.created_at || '').slice(0, 10))}</td>
-      <td><button class="btn btn-sm btn-soft" data-del-student="${esc(st.id)}">مسح الحساب</button></td></tr>`;
+      <td><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn btn-sm btn-soft" data-reset-student="${esc(st.id)}">باسورد مؤقت</button><button class="btn btn-sm btn-soft" data-del-student="${esc(st.id)}">مسح الحساب</button></div></td></tr>`;
   }).join('')}</tbody></table></div></div>`;
 };
 
@@ -347,7 +347,7 @@ ST.codes = () => {
 };
 
 ST.settings = () => {
-  const s = SETTINGS || { name: 'E.RS', email: 'hello@ers.academy', phone: '+201099058532', notify: true };
+  const s = SETTINGS || { name: 'E.RS', email: CONTACT.email, phone: CONTACT.whatsapp, notify: true };
   return `${sHead('الإعدادات', 'بيانات المنصة والتواصل.')}
     <div class="card card-pad" style="max-width:720px">
       <label class="fld"><span>اسم المنصة</span><input class="input" id="stName" value="${esc(s.name)}"></label>
@@ -444,6 +444,20 @@ function renderStaff() {
     location.hash = '#/lessons';
     renderStaff();
   };
+  $$('[data-reset-student]').forEach((b) => b.onclick = async () => {
+    const id = b.dataset.resetStudent;
+    const st = (STUDENTS || []).filter((x) => x.id === id)[0] || {};
+    if (!confirm('نعمل باسورد مؤقت لـ' + (st.name || 'الطالب') + '؟ الباسورد القديم هيتقفل على كل الأجهزة.')) return;
+    b.disabled = true;
+    const r = await api('/admin/reset-password', { body: { phone: st.phone } });
+    b.disabled = false;
+    if (r.error) { toast(r.error); return; }
+    openModal(`<h3>باسورد مؤقت جاهز</h3>
+      <p class="small muted" style="margin:8px 0 12px">ابعت الباسورد ده لـ${esc(st.name || 'الطالب')} — هيتطلب منه يغيّره أول دخول.</p>
+      <div class="card card-pad mono" style="font-size:22px;text-align:center;letter-spacing:2px" dir="ltr">${esc(r.temp_password)}</div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal()">تم</button>`);
+  });
+
   $$('[data-del-student]').forEach((b) => b.onclick = async () => {
     const id = b.dataset.delStudent;
     const st = (STUDENTS || []).filter((x) => x.id === id)[0] || {};

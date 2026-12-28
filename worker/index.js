@@ -101,6 +101,15 @@ function randHex(n = 32) {
   crypto.getRandomValues(b);
   return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+
+/* باسورد مؤقت مقروء — بيتعرض للأدمن مرة واحدة بس، والطالب بيغيّره أول دخول */
+function tempPassword() {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const b = crypto.getRandomValues(new Uint8Array(10));
+  let out = "";
+  for (let i = 0; i < b.length; i++) out += A[b[i] % A.length];
+  return out.slice(0, 5) + "-" + out.slice(5);
+}
 async function sha256(s) {
   return b64(await crypto.subtle.digest("SHA-256", enc.encode(s)));
 }
@@ -150,7 +159,7 @@ async function currentUser(env, req) {
   const th = await sha256(m[1]);
   const row = await env.DB.prepare(
     `SELECT s.token_hash, s.expires_at, u.id, u.phone, u.name, u.role,
-            u.email, u.google_sub, u.profile, u.profile_complete, u.delete_requested_at
+            u.email, u.google_sub, u.profile, u.profile_complete, u.delete_requested_at, u.must_change_pw
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ?`
   ).bind(th).first();
@@ -168,6 +177,7 @@ async function currentUser(env, req) {
     tokenHash: th,
     profile: row.profile || "",
     profile_complete: !!row.profile_complete,
+    must_change_pw: !!row.must_change_pw,
     email: row.email || "",
     google_sub: row.google_sub || "",
     delete_requested_at: row.delete_requested_at || ""
@@ -288,7 +298,7 @@ async function handle(req, env) {
     const fails = await recentFails(env, p);
     if (fails >= MAX_ATTEMPTS)
       return json({ error: "\u0645\u062D\u0627\u0648\u0644\u0627\u062A \u062F\u062E\u0648\u0644 \u0643\u062A\u064A\u0631 \u2014 \u0627\u0633\u062A\u0646\u0649 \u0631\u0628\u0639 \u0633\u0627\u0639\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A", retryAfterMin: ATTEMPT_WINDOW_MIN }, 429, origin);
-    const u = await env.DB.prepare("SELECT id, phone, name, role, pw_hash, pw_salt, pw_iter FROM users WHERE phone = ?").bind(p).first();
+    const u = await env.DB.prepare("SELECT id, phone, name, role, pw_hash, pw_salt, pw_iter, must_change_pw FROM users WHERE phone = ?").bind(p).first();
     const generic = { error: "\u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u063A\u0644\u0637" };
     if (!u || !u.pw_hash) {
       await logAttempt(env, p, ip, 0);
@@ -303,7 +313,7 @@ async function handle(req, env) {
     await logAttempt(env, p, ip, 1);
     await env.DB.prepare("UPDATE users SET last_login = ? WHERE id = ?").bind(nowISO(), u.id).run();
     const s = await issueSession(env, u.id, req.headers.get("User-Agent"));
-    return json({ ok: true, ...s, user: { id: u.id, phone: u.phone, name: u.name, role: u.role } }, 200, origin);
+    return json({ ok: true, ...s, user: { id: u.id, phone: u.phone, name: u.name, role: u.role, must_change_pw: !!u.must_change_pw } }, 200, origin);
   }
   if (path === "/auth/signup" && method === "POST") {
     const b = await body(req);
@@ -389,7 +399,7 @@ async function handle(req, env) {
       profile = me.profile ? JSON.parse(me.profile) : null;
     } catch (e) {
     }
-    return json({ user: { id: me.id, phone: me.phone, name: me.name, role: me.role, email: me.email || "", google: !!me.google_sub, profile, profile_complete: !!me.profile_complete, delete_requested_at: me.delete_requested_at || "" } }, 200, origin);
+    return json({ user: { id: me.id, phone: me.phone, name: me.name, role: me.role, email: me.email || "", google: !!me.google_sub, profile, profile_complete: !!me.profile_complete, delete_requested_at: me.delete_requested_at || "", must_change_pw: !!me.must_change_pw } }, 200, origin);
   }
   if (!me)
     return json({ error: "\u0645\u0634 \u0645\u0633\u062C\u0644 \u062F\u062E\u0648\u0644" }, 401, origin);
@@ -458,7 +468,7 @@ async function handle(req, env) {
       return json({ error: "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u062D\u0627\u0644\u064A \u063A\u0644\u0637" }, 401, origin);
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
     const hash = await pbkdf2(next, salt);
-    await env.DB.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, pw_iter = ? WHERE id = ?").bind(hash, salt, ITER, me.id).run();
+    await env.DB.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, pw_iter = ?, must_change_pw = 0 WHERE id = ?").bind(hash, salt, ITER, me.id).run();
     await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(me.id, me.tokenHash).run();
     return json({ ok: true }, 200, origin);
   }
@@ -684,6 +694,22 @@ async function handle(req, env) {
   if (path === "/activations" && method === "GET") {
     const r = await env.DB.prepare("SELECT * FROM activations WHERE user_id = ? ORDER BY activated_at DESC").bind(me.id).all();
     return json({ activations: r.results || [] }, 200, origin);
+  }
+  if (path === "/admin/reset-password" && method === "POST") {
+    if (!isAdmin)
+      return json({ error: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, origin);
+    const b = await body(req);
+    const p = normPhone(b.phone || "");
+    const u = p ? await env.DB.prepare("SELECT id, phone, name FROM users WHERE phone = ?").bind(p).first() : null;
+    if (!u)
+      return json({ error: "\u0645\u0641\u064A\u0634 \u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0631\u0642\u0645 \u062F\u0647" }, 404, origin);
+    const temp = tempPassword();
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    const hash = await pbkdf2(temp, salt);
+    await env.DB.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, pw_iter = ?, must_change_pw = 1 WHERE id = ?").bind(hash, salt, ITER, u.id).run();
+    /* كل الجلسات القديمة بتتقفل — الباسورد القديم مبقاش ينفع */
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id).run();
+    return json({ ok: true, id: u.id, phone: u.phone, name: u.name, temp_password: temp }, 200, origin);
   }
   if (path === "/students" && method === "GET") {
     if (!isStaff)
