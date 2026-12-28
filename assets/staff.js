@@ -257,11 +257,11 @@ ST.students = () => {
   if (STUDENTS === null) return `${sHead('الطلاب', 'بتحميل قائمة الطلبة…')}<div class="card card-pad muted">بتحميل الطلبة من السيرفر…</div>`;
   if (!STUDENTS.length) return `${sHead('الطلاب', 'مفيش طلاب مسجلين لسه.')}<div class="card card-pad muted">أول ما طالب يعمل حساب على المنصة، هيظهر هنا ببياناته وتقدّمه.</div>`;
   return `${sHead('الطلاب', ar(STUDENTS.length) + ' طالب مسجل.')}
-  <div class="card" style="overflow:hidden"><div class="table-wrap"><table class="table"><thead><tr><th>الطالب</th><th>السنة / المسار</th><th>المحافظة</th><th>المدرسة</th><th>حصص خلّصها</th><th>آخر دخول</th><th></th></tr></thead>
+  <div class="card" style="overflow:hidden"><div class="table-wrap"><table class="table"><thead><tr><th>الطالب</th><th>السنة</th><th>المحافظة</th><th>المدرسة</th><th>حصص خلّصها</th><th>آخر دخول</th><th></th></tr></thead>
   <tbody>${STUDENTS.map((st) => {
     const pr = st.profile || {};
     return `<tr><td class="strong">${esc(st.name)}${st.delete_requested_at ? ' <span class="tag warn">طلب مسح</span>' : ''}</td>
-      <td>${esc([pr.year, pr.track].filter(Boolean).join(' • ') || '—')}</td>
+      <td>${esc(pr.year || '—')}</td>
       <td>${esc(pr.governorate || '—')}</td>
       <td>${esc(pr.school || '—')}</td>
       <td class="mono">${ar(st.done || 0)}</td>

@@ -115,7 +115,7 @@ function bindLoginCard(onDone) {
     const s = await api('/auth/status', { body: { phone } });
     if (s && s.allowed && s.hasPassword === false) showFirstTime(s.name);
     if (s && s.allowed === false) {
-      const n = $('#lgNote'); n.style.display = ''; n.textContent = 'الرقم ده مش مسموح له بالدخول.';
+      const n = $('#lgNote'); n.style.display = ''; n.textContent = 'مفيش حساب بالرقم ده — اعمل حساب جديد';
     }
   };
 
