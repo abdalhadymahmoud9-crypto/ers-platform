@@ -599,13 +599,47 @@ VIEWS.signup = () => ({
       save('user');
       await migrateLocalOnce();
       toast('أهلاً ' + name);
-      go('/welcome');
+      go('/link-google');
     };
   }
 });
 
 /* ---------------- first-time profile ---------------- */
 const GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'البحر الأحمر', 'البحيرة', 'الفيوم', 'الغربية', 'الإسماعيلية', 'المنوفية', 'المنيا', 'القليوبية', 'الوادي الجديد', 'السويس', 'أسوان', 'أسيوط', 'بني سويف', 'بورسعيد', 'دمياط', 'الشرقية', 'جنوب سيناء', 'كفر الشيخ', 'مطروح', 'الأقصر', 'قنا', 'شمال سيناء', 'سوهاج'];
+
+/* ---------------- ربط جوجل الإجباري ---------------- */
+VIEWS['link-google'] = () => {
+  const u = (typeof AUTH !== 'undefined' && AUTH.user()) || {};
+  return {
+    main: `<section class="section"><div class="wrap">
+      <div class="card card-pad" style="max-width:520px;margin:0 auto">
+        <h1>اربط حسابك بجوجل</h1>
+        <p class="small muted" style="margin:8px 0 18px">${u.name ? esc(u.name) + '، ' : ''}ربط جوجل خطوة إلزامية قبل ما تدخل الكورسات — بيأمّن حسابك وبيخليك تستعيده بسهولة. اضغط الزر واختار حساب جوجل بتاعك.</p>
+        <div id="lgGoogle" style="display:flex;justify-content:center"></div>
+        <p class="form-note" id="lgGoogleNote" style="display:none;margin-top:12px"></p>
+        <p class="tiny muted" style="margin-top:18px">مش قادر تربط؟ كلّم الدعم على <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a> أو واتساب <a href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener" dir="ltr">${esc(CONTACT.whatsappDisplay)}</a>.</p>
+        <div style="margin-top:14px"><a href="/login" id="lgOut" class="small" style="color:var(--primary);font-weight:700">تسجيل الخروج</a></div>
+      </div>
+    </div></section>`,
+    after: () => {
+      const note = $('#lgGoogleNote');
+      const say = (t) => { note.style.display = ''; note.textContent = t; };
+      mountGoogleButton($('#lgGoogle'), async (resp) => {
+        if (!resp || !resp.credential) return;
+        const r = await api('/me/link-google', { body: { credential: resp.credential } });
+        if (r.error) { say(r.error); return; }
+        try { await bootSession(); } catch (e) {}
+        toast('اتربط بجوجل');
+        const nu = AUTH.user() || {};
+        go(nu.profile_complete === false ? '/welcome' : '/dashboard');
+      }).then((ok) => {
+        if (!ok) say('زر جوجل مش بيتحمّل دلوقتي — اتأكد من النت أو جرّب متصفح تاني، وكلّم الدعم لو المشكلة كملت.');
+      });
+      const out = $('#lgOut');
+      if (out) out.onclick = (e) => { e.preventDefault(); AUTH.clear(); go('/login'); };
+    }
+  };
+};
 
 VIEWS.welcome = () => {
   const u = (typeof AUTH !== 'undefined' && AUTH.user()) || state.user || {};

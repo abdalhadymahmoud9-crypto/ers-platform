@@ -227,6 +227,7 @@ const SEO = {
   signup: ['إنشاء حساب — E.RS', 'افتح حسابك على منصة E.RS وابدأ أول كورس.'],
   welcome: ['كمّل بياناتك — E.RS', 'كمّل بياناتك الدراسية على منصة E.RS.'],
   login: ['تسجيل الدخول — E.RS', 'دخول الطلبة والمدرسين على منصة E.RS.'],
+  'link-google': ['اربط حسابك بجوجل — E.RS', 'خطوة إلزامية لتأمين حسابك على منصة E.RS.'],
   search: ['البحث — E.RS', 'دوّر على كورس أو درس في منصة E.RS.'],
   terms: ['الشروط والأحكام — E.RS', 'شروط استخدام منصة E.RS.'],
   contact: ['تواصل معنا — E.RS', 'بيانات التواصل مع أكاديمية E.RS.'],
@@ -303,11 +304,15 @@ function render() {
   }
   if (['teacher', 'admin', 'school'].indexOf(r.name) > -1) { location.replace('/staff/'); return; }
   /* كل صفحات الطالب محتاجة جلسة — أي حد مش مسجل يتحوّل على الدخول */
-  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground','settings'];
+  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground','settings','link-google'];
   if (NEEDS_AUTH.indexOf(r.name) > -1 && !(typeof AUTH !== 'undefined' && AUTH.token())) {
     location.replace('/login?next=' + encodeURIComponent('/' + r.name));
     return;
   }
+  /* الربط بجوجل إجباري: الطالب اللي مش مربوط ميشوفش غير شاشة الربط والصفحات العامة */
+  const U0 = (typeof AUTH !== 'undefined' && AUTH.user()) || null;
+  const NO_GOOGLE_OK = ['home','courses','course','join','login','signup','terms','privacy','contact','search','library','grades','notfound','link-google'];
+  if (U0 && U0.role === 'student' && !U0.google && NO_GOOGLE_OK.indexOf(r.name) < 0) { location.replace('/link-google'); return; }
   state.route = r;
   setSeo(r);
   const view = VIEWS[r.name] || VIEWS.notfound;

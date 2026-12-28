@@ -231,6 +231,8 @@ async function afterAuth(user) {
   /* /auth/login بيرجّع بيانات أساسية بس — بنجيب البروفايل (السنة الدراسية) قبل ما نوجّه */
   try { await bootSession(); } catch (e) {}
   const fresh = AUTH.user() || u;
+  /* الربط بجوجل إجباري للطلبة: أي حساب مش مربوط بيقف على شاشة الربط */
+  if (fresh.role === 'student' && !fresh.google) { go('/link-google'); return; }
   if (fresh.profile_complete === false) { go('/welcome'); return; }
   go('/dashboard');
 }

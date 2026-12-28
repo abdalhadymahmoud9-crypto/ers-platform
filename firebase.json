@@ -29,6 +29,10 @@
         "destination": "/index.html"
       },
       {
+        "source": "/link-google",
+        "destination": "/index.html"
+      },
+      {
         "source": "/search",
         "destination": "/index.html"
       },
