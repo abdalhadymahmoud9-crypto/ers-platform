@@ -6,8 +6,8 @@
 |---|---|---|---|---|---|
 | ١ | Google Gemini | أيوه (free tier) | `GEMINI_KEY` (موجود) | حدود RPM/RPD على المفتاح المجاني | مفتاح في الفولت |
 | ٢ | Cloudflare Workers AI | أيوه — ١٠٠٠٠ Neuron/يوم | لأ (binding `AI`) | بيتصفّر ٠٠:٠٠ UTC، وبعدها الطلبات بتفشل | developers.cloudflare.com/workers-ai/platform/pricing |
-| ٣ | Groq | أيوه | `GROQ_KEY` (مش متظبط) | RPM/RPD/TPM لكل موديل على مستوى المؤسسة | console.groq.com/docs/rate-limits |
-| ٤ | OpenRouter (`:free`) | أيوه للموديلات المجانية | `OPENROUTER_KEY` (مش متظبط) | ٢٠ طلب/دقيقة و٥٠ طلب/يوم لو مفيش رصيد متشترى، ١٠٠٠ لو فيه | openrouter.ai/docs/api-reference/limits |
+| ٣ | Groq | أيوه | `GROQ_KEY` (متظبط) | gpt-oss-20b: ١٠ طلب/دقيقة و١٠٠/يوم و8K توكن/دقيقة و200K/يوم | console.groq.com/settings/limits |
+| ٤ | OpenRouter (`:free`) | أيوه للموديلات المجانية | `OPENROUTER_KEY` (متظبط) | ٢٠ طلب/دقيقة و٥٠ طلب/يوم لو مفيش رصيد متشترى، ١٠٠٠ لو فيه | openrouter.ai/docs/api-reference/limits |
 | ٥ | Cerebras | Developer tier مجاني | `CEREBRAS_KEY` (مش متظبط) | حدود الطبقة المجانية من لوحة الحساب | inference-docs.cerebras.ai/support/pricing |
 | ٦ | Mistral | فيه طبقة مجانية | `MISTRAL_KEY` (مش متظبط) | الحدود بتتشاف من Admin Panel › API › Rate limits | docs.mistral.ai/deployment/laplateforme/tier |
 | ٧ | AI Horde | أيوه — مجتمعي، مفتاح مجهول `0000000000` | لأ | طوابير، وأولوية حسب المفتاح | aihorde.net |
@@ -31,3 +31,10 @@
 - AI Horde بيرفض IP سيرفرات Cloudflare ("abuse prevention")، فهو موجود كآخر حل لكنه عمليًا مش هيرد من الـWorker. لو عايزينه يشتغل لازم بروكسي أو مفتاح مسجّل.
 - Groq وOpenRouter وCerebras وMistral متظبطين في الكود وجاهزين، بس محتاجين مفاتيح تتحط كأسرار على الـWorker (`wrangler secret put GROQ_KEY` وهكذا). أول ما المفتاح يتحط، المزوّد بيدخل السلسلة لوحده من غير أي تعديل كود.
 - سقف الرسايل الحالي: ١٢٠ رسالة/يوم للـIP و١٢٠٠/يوم إجمالًا — يتظبط مع سقوف المزوّدين لو الاستخدام زاد.
+
+## تحديث ٢٨ ديسمبر — بعد ما المفاتيح اتظبطت
+- **Groq:** المفتاح في الـWorker، والموديلات المتاحة اتغيّرت: `llama-3.1-8b-instant` مش موجود. السلسلة بتستخدم `openai/gpt-oss-20b` وبعده `qwen/qwen3.8-27b`. السقف ٩٠/يوم لأن الحد المجاني ١٠٠/يوم.
+- **OpenRouter:** المفتاح في الـWorker. موديلات `:free` كلها بتعمل reasoning الأول، فبـmax_tokens صغير بيرجع `content` فاضي و`finish_reason: length`. الحل: سقف ٩٠٠ توكن لمزوّد OpenRouter + قراءة `reasoning` كاحتياطي. الموديلات: `liquid/lfm-3-1.7b:free` ثم `z-ai/glm-5.3:free`. كمان الـpool المجاني بيرجع 429 من المزوّد نفسه كثير، فالسلسلة بتعدّيه.
+- **Cerebras:** التسجيل اتوقف. زر GOOGLE بيرجع صفحة خطأ 500 من حسابات جوجل، ومسار الإيميل بيقف على reCAPTCHA. مش متظبط، ولازم يتجرّب تاني بعدين أو من متصفح تاني.
+- **Mistral:** لسه ما اتجرّبش.
+- **السقوف الحالية:** gemini ٤٠٠، workers-ai ٦٠٠، groq ٩٠، openrouter ٤٠، cerebras ٤٠٠، mistral ٢٠٠، aihorde ٦٠ — والسقف العام ١٧٠٠/يوم.
