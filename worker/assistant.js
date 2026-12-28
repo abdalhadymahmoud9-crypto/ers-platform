@@ -11,7 +11,7 @@ var MODELS = [
 ];
 var MAX_MSG = 600;
 var MAX_TURNS = 10;
-var PER_IP_DAY = 60;
+var PER_IP_DAY = 120;
 var GLOBAL_DAY = 1200;
 
 function jsonOut(obj, status, origin) {

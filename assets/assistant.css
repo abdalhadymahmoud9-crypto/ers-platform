@@ -251,3 +251,33 @@
 @media (prefers-reduced-motion: reduce) {
   .salma-panel, .salma-fab, .salma-typing i { animation: none !important; transition: none !important }
 }
+
+/* ---------- الماسكوت: بوز واحد لكل حالة ---------- */
+.salma-pose { display: inline-grid; place-items: center; border-radius: 12px; flex: 0 0 auto; line-height: 0 }
+.salma-pose img, img.salma-pose { object-fit: contain }
+.salma-ava { background: var(--primary-soft); overflow: hidden }
+.salma-ava .salma-pose { width: 40px; height: 40px; border-radius: 999px }
+.salma-ava .salma-pose svg { width: 100%; height: 100% }
+
+.salma-intro { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-2) 0 var(--s-3) }
+.salma-intro strong { display: block; font-size: 14px; line-height: 22px; color: var(--ink) }
+.salma-intro p { font-size: 12px; line-height: 19px; color: var(--ink-2); margin: 2px 0 0 }
+
+.salma-state { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4) var(--s-2); text-align: start }
+.salma-state strong { display: block; font-size: 14px; line-height: 20px; color: var(--ink) }
+.salma-state p { font-size: 12px; line-height: 19px; color: var(--ink-3); margin: 2px 0 0 }
+
+.salma-state-slot { display: flex; justify-content: center; margin-block-end: var(--s-2) }
+
+.salma-bub-sticker { background: transparent !important; border: 0 !important; padding: 0 !important }
+
+.salma-stickers { display: flex; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-2) var(--s-4); border-block-start: 1px solid var(--line); background: var(--surface-2) }
+.salma-stickers[hidden] { display: none }
+.salma-sticker { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 4px; cursor: pointer; line-height: 0 }
+.salma-sticker:hover { border-color: var(--primary) }
+.salma-form .salma-st-btn { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; cursor: pointer }
+.salma-form .salma-st-btn:hover { color: var(--primary); border-color: var(--primary) }
+
+.btn.salma-nope { display: inline-flex; align-items: center; gap: 8px; margin-block-start: var(--s-3); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary-ink); font-weight: 800; font-size: 14px; cursor: pointer }
+.btn.salma-nope:hover { background: var(--primary); color: #fff }
+.btn.salma-nope .salma-pose { width: 24px; height: 24px }
