@@ -124,7 +124,7 @@ function staffFooter() {
     <div class="row" style="gap:16px">${logo()}<span class="small muted">لوحة تحكم منصة E.RS — للمدرسين والإدارة.</span></div>
     <div class="footer-bottom">
       <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦</span>
-      <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">Designed &amp; built by Abdalhady</a>
+      <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">Designed &amp; built by <span class="credit-mark"><img class="wm-light" src="/assets/abdalhady-wordmark-light.svg" alt="Abdalhady" width="1024" height="256"><img class="wm-dark" src="/assets/abdalhady-wordmark-on-dark.svg" alt="Abdalhady" width="1024" height="256"></span></a>
     </div>
   </div></footer>`;
 }

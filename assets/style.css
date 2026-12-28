@@ -414,6 +414,11 @@ table.table {width: 100%; border-collapse: collapse; min-width: 560px}
 .footer-bottom {display: flex; align-items: center; gap: 12px; flex-wrap: wrap}
 .credit {font-size: 12px; letter-spacing: .3px; color: var(--ink-3); text-decoration: none; font-family: var(--mono); opacity: .85; transition: color .15s, opacity .15s; line-height: 18px}
 .credit:hover {color: var(--primary); opacity: 1}
+.credit-mark {display: inline-flex; align-items: center; margin-inline-start: .4em}
+.credit-mark img {height: 1.15em; width: auto; display: inline-block; background: none; border: 0}
+.credit-mark .wm-dark {display: none}
+[data-theme="dark"] .credit-mark .wm-light {display: none}
+[data-theme="dark"] .credit-mark .wm-dark {display: inline-block}
 
 .vp-wm {max-width: 88%; overflow: hidden; text-overflow: ellipsis}
 .vp-bg {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(26px) saturate(1.05) brightness(.55); transform: scale(1.1); z-index: 0; pointer-events: none}
