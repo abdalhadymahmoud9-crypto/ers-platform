@@ -15,7 +15,9 @@
     get: function (k, d) { try { var v = localStorage.getItem('ers.salma.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem('ers.salma.' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  var NAME = 'سلمى';
+  var R = window.RAHOMA || {};
+  var NAME = R.name || 'رحومة';
+  var C = R.copy || {};
   var MAX_HISTORY = 40;
   var chat = LS.get('chat', []);
   var notes = LS.get('notes', []);
@@ -173,8 +175,8 @@
     if (!LS.get('welcomed', false)) {
       add({
         id: 'welcome', kind: 'welcome', pose: 'welcome',
-        title: 'أهلاً بيك في E.RS',
-        body: (u && u.name ? 'يا ' + u.name + '، ' : '') + 'أنا ' + NAME + '، مساعدتك هنا. ابدأ من صفحة الكورسات، أو اسألني أي حاجة عن المنصة.',
+        title: (C.welcome || {}).title || 'أهلاً بيك في E.RS',
+        body: (u && u.name ? 'يا ' + u.name + '، ' : '') + ((C.welcome || {}).body || ''),
         at: Date.now(), read: false
       });
       LS.set('welcomed', true);
@@ -183,8 +185,8 @@
     if (v.gap >= 3) {
       add({
         id: 'away-' + today(), kind: 'away', pose: 'away',
-        title: 'وحشتنا',
-        body: 'بقالك ' + v.gap + ' أيام مبعد. مفيش ضغط — درس واحد صغير النهاردة يكفي عشان ترجع في الشغل.',
+        title: (C.away || {}).title || 'وحشتنا',
+        body: 'بقالك ' + v.gap + ' أيام مبعد. ' + ((C.away || {}).body || ''),
         at: Date.now(), read: false
       });
     }
@@ -192,8 +194,8 @@
     if (v.streak >= 3) {
       add({
         id: 'streak-' + today(), kind: 'streak', pose: 'celebrate',
-        title: 'ثبات ' + v.streak + ' أيام',
-        body: 'بقالك ' + v.streak + ' أيام بتيجي المنصة. كمّل كده.',
+        title: ((C.streak || {}).title || 'ثبات') + ' ' + v.streak + ' أيام',
+        body: (C.streak || {}).body || '',
         at: Date.now(), read: false
       });
     }
@@ -211,7 +213,7 @@
     if (next && leftCourse) {
       add({
         id: 'remind-' + today(), kind: 'next', pose: 'nudge',
-        title: 'فاضل لك درس',
+        title: (C.next || {}).title || 'فاضل لك درس',
         body: '«' + next.title + '» في ' + leftCourse.title + (left > 1 ? ' — فاضل لك ' + left + ' دروس في الكورس.' : ' — آخر درس فاضل لك في الكورس.'),
         at: Date.now(), read: false
       });
@@ -224,7 +226,7 @@
         if (done.indexOf(c.id + ':' + l.id) > -1) return;
         add({
           id: 'exam-' + c.id + '-' + l.id, kind: 'exam', pose: 'nudge',
-          title: 'فيه اختبار مستنيك',
+          title: (C.exam || {}).title || 'فيه اختبار مستنيك',
           body: '«' + l.title + '» في ' + c.title + '.',
           at: Date.now(), read: false
         });
@@ -240,11 +242,30 @@
 
   function unread() { return notes.filter(function (n) { return !n.read; }).length; }
 
+  /* كل تنبيه بيوصل للطالب كرسالة من رحومة في الشات، مش إشعار نظام */
+  function deliverToChat(list) {
+    var sent = LS.get('delivered', []);
+    var changed = false;
+    list.forEach(function (n) {
+      if (!n || !n.id || sent.indexOf(n.id) > -1) return;
+      sent.push(n.id);
+      changed = true;
+      chat.push({ role: 'assistant', text: n.title + ' — ' + n.body, pose: n.pose });
+    });
+    if (changed) {
+      chat = chat.slice(-MAX_HISTORY);
+      LS.set('chat', chat);
+      LS.set('delivered', sent.slice(-80));
+      if (open && tab === 'chat') paintChat();
+    }
+  }
+
   function pushNote(n) {
     notes.unshift(n);
     notes = notes.slice(0, 30);
     LS.set('notes', notes);
     paintBadge();
+    deliverToChat([n]);
     if (open && tab === 'notes') paintNotes();
   }
 
@@ -266,7 +287,7 @@
     panel.innerHTML =
       '<div class="salma-head">' +
         '<div class="salma-ava">' + ERSSalma.pose('welcome', 40) + '</div>' +
-        '<div class="salma-id"><span class="salma-name">' + NAME + '</span><span class="salma-role">مساعدتك في E.RS</span></div>' +
+        '<div class="salma-id"><span class="salma-name">' + NAME + '</span><span class="salma-role">' + (R.role || 'مساعدتك في E.RS') + '</span></div>' +
         '<button class="salma-x" type="button" aria-label="اقفل">' + ICONS.close + '</button>' +
       '</div>' +
       '<div class="salma-tabs" role="tablist">' +
@@ -298,7 +319,7 @@
     panel.querySelector('.salma-st-btn').addEventListener('click', function () { toggleStickers(); });
 
     var chips = panel.querySelector('.salma-chips');
-    ['إيه الكورسات اللي في المنصة؟', 'إزاي أبدأ أول درس؟', 'الدرس الجاي إيه؟', 'أتواصل مع المهندسة رحمة إزاي؟'].forEach(function (t) {
+    (R.chips || []).forEach(function (t) {
       var b = el('button', 'salma-chip');
       b.type = 'button';
       b.textContent = t;
@@ -360,7 +381,7 @@
     chatBox.innerHTML = '';
     if (!chat.length) {
       chatBox.appendChild(el('div', 'salma-intro',
-        ERSSalma.pose('welcome', 56) + '<div><strong>أهلاً! أنا ' + NAME + '</strong><p>مساعدتك في E.RS. اسألني عن الكورسات أو الدروس أو أي حاجة في المنصة.</p></div>'));
+        ERSSalma.pose('welcome', 56) + '<div><strong>' + (R.greeting || 'أهلاً بيك') + '</strong><p>' + (R.intro || '') + '</p></div>'));
     }
     chat.forEach(function (m) { addBubble(m.role === 'user' ? 'me' : 'bot', m.text, m.pose); });
     if (typingEl) chatBox.appendChild(typingEl);
@@ -386,7 +407,7 @@
   function paintNotes() {
     notesBox.innerHTML = '';
     if (!notes.length) {
-      notesBox.innerHTML = ERSSalma.state('empty', { title: 'مفيش تنبيهات جديدة', text: 'أول ما يحصل حاجة تخصك هتلاقيني هنا.' });
+      notesBox.innerHTML = ERSSalma.state('empty', (C.notesEmpty || {}));
       return;
     }
     notes.forEach(function (n) {
@@ -402,6 +423,7 @@
     panel.hidden = !open;
     if (open) {
       seedNotes();
+      deliverToChat(notes);
       setTab(tab);
       paintBadge();
       setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
@@ -441,11 +463,11 @@
     }).then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (data) {
         var reply = (data && data.reply) ? String(data.reply) : '';
-        if (!reply) reply = (data && data.error) ? String(data.error) : 'معلش، مش قادرة أرد دلوقتي. جرّب تاني بعد شوية.';
+        if (!reply) reply = (data && data.error) ? String(data.error) : (R.fallback || 'معلش، مش قادرة أرد دلوقتي.');
         finish(reply);
       })
       .catch(function () {
-        finish('النت قطع عندي. جرّب تبعت تاني، ولو فضلت المشكلة كلّم المهندسة رحمة من صفحة «تواصل».');
+        finish(R.offline || 'النت قطع عندي. جرّب تبعت تاني.');
       })
       .then(function () {
         clearTimeout(timer);
@@ -480,8 +502,8 @@
         } catch (e) {}
         pushNote({
           id: 'done-' + courseId + '-' + lessonId, kind: 'done', pose: 'celebrate',
-          title: 'برافو! خلّصت درس',
-          body: '«' + ((l && l.title) || 'الدرس') + '»' + (c ? ' في ' + c.title : '') + '. كمّل على الدرس اللي بعده وأنا معاك.',
+          title: (C.done || {}).title || 'برافو',
+          body: '«' + ((l && l.title) || 'الدرس') + '»' + (c ? ' في ' + c.title : '') + '. ' + ((C.done || {}).body || ''),
           at: Date.now(), read: false
         });
       }
@@ -504,10 +526,11 @@
     if (!host) return;
     var b = el('button', 'btn salma-nope');
     b.type = 'button';
-    b.innerHTML = ERSSalma.pose('think', 24) + '<span>مش فاهم</span>';
+    b.innerHTML = ERSSalma.pose('think', 24) + '<span>' + (C.nope || 'مش فاهم') + '</span>';
     b.addEventListener('click', function () {
       var t = lessonTitle();
-      ERSSalma.open(t ? 'مش فاهم درس «' + t + '» — اشرحيهولي من محتوى المنصة.' : 'مش فاهم الدرس ده — اشرحيهولي من محتوى المنصة.');
+      var tpl = C.nopeAsk || 'مش فاهم درس «{title}» — اشرحيهولي من محتوى المنصة.';
+      ERSSalma.open(t ? tpl.replace('{title}', t) : 'مش فاهم الدرس ده — اشرحيهولي من محتوى المنصة.');
     });
     host.appendChild(b);
   }
