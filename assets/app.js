@@ -306,7 +306,7 @@ function render() {
   /* كل صفحات الطالب محتاجة جلسة — أي حد مش مسجل يتحوّل على الدخول */
   const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground','settings','link-google','lesson'];
   if (NEEDS_AUTH.indexOf(r.name) > -1 && !(typeof AUTH !== 'undefined' && AUTH.token())) {
-    location.replace('/login?next=' + encodeURIComponent('/' + r.name));
+    location.replace('/login?next=' + encodeURIComponent('/' + [r.name].concat(r.params || []).join('/')));
     return;
   }
   /* الربط بجوجل إجباري: الطالب اللي مش مربوط ميشوفش غير شاشة الربط والصفحات العامة */

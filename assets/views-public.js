@@ -631,7 +631,7 @@ VIEWS['link-google'] = () => {
         try { await bootSession(); } catch (e) {}
         toast('اتربط بجوجل');
         const nu = AUTH.user() || {};
-        go(nu.profile_complete === false ? '/welcome' : '/dashboard');
+        go(nextTarget() || (nu.profile_complete === false ? '/welcome' : '/dashboard'));
       }).then((ok) => {
         if (!ok) say('زر جوجل مش بيتحمّل دلوقتي — اتأكد من النت أو جرّب متصفح تاني، وكلّم الدعم لو المشكلة كملت.');
       });

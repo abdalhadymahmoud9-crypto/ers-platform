@@ -224,6 +224,16 @@ async function mountGoogleButton(el, onCredential, opts) {
   return true;
 }
 
+/* المسار اللي المستخدم كان رايحه قبل ما نطلب منه يدخل — مسار محلي بس */
+function nextTarget() {
+  try {
+    const n = new URLSearchParams(location.search).get('next') || '';
+    if (n.charAt(0) !== '/' || n.slice(0, 2) === '//') return '';
+    if (n.indexOf('/login') === 0) return '';
+    return n;
+  } catch (e) { return ''; }
+}
+
 /* after any successful sign-in */
 async function afterAuth(user) {
   const u = user || AUTH.user() || {};
@@ -234,7 +244,7 @@ async function afterAuth(user) {
   /* الربط بجوجل إجباري للطلبة: أي حساب مش مربوط بيقف على شاشة الربط */
   if (fresh.role === 'student' && !fresh.google && !fresh.google_exempt) { go('/link-google'); return; }
   if (fresh.profile_complete === false) { go('/welcome'); return; }
-  go('/dashboard');
+  go(nextTarget() || '/dashboard');
 }
 
 /* ============================================================
