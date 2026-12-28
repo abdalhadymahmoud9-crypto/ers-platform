@@ -12,7 +12,7 @@ var MODELS = [
 var MAX_MSG = 600;
 var MAX_TURNS = 10;
 var PER_IP_DAY = 120;
-var GLOBAL_DAY = 1200;
+var GLOBAL_DAY = 1700;
 
 function jsonOut(obj, status, origin) {
   return new Response(JSON.stringify(obj), {
