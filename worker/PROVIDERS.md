@@ -1,21 +1,33 @@
-# مزوّدو الذكاء الاصطناعي المجانيين لرحومة (تحقق ٢٨ ديسمبر ٢٠٢٦)
+# مزوّدو الذكاء الاصطناعي المجانيين لرحومة (آخر تحقق ٢٨ ديسمبر ٢٠٢٦)
 
-القاعدة: مجاني بلا كارت، ومفيش أي احتمال تحصيل فلوس، والـfallback بيتنقل عند 429/402/timeout/error.
+القاعدة: مجاني بلا كارت، ومفيش أي احتمال تحصيل فلوس. السلسلة بتجرّب بالترتيب، وأول مزوّد يرد هو اللي بيظهر للطالب، والرد بيرجّع `provider` و`model` مع النص.
 
-| المزوّد | مجاني؟ | كارت؟ | الحد الفعلي | المصدر |
-|---|---|---|---|---|
-| Google Gemini | أيوه (free tier) | لأ | حدود RPM/RPD على المفتاح المجاني | مفتاح في الفولت — مستخدم بالفعل |
-| Cloudflare Workers AI | أيوه — ١٠٠٠٠ Neuron/يوم على خطة Workers Free | لأ | يتصفّر كل يوم ٠٠:٠٠ UTC، وبعدها الطلبات بتفشل | developers.cloudflare.com/workers-ai/platform/pricing |
-| AI Horde | أيوه — مجتمعي، مفتاح مجهول `0000000000` بأولوية أقل | لأ | طوابير انتظار، أولوية حسب المفتاح | aihorde.net |
-| Groq | أيوه | لأ | حدود لكل موديل (TPM/RPM) | console.groq.com/docs/rate-limits — محتاج قراءة الأرقام من صفحة الموديل |
-| OpenRouter (موديلات :free) | أيوه للموديلات المجانية | لأ | حدود يومية على الموديلات :free | openrouter.ai/docs |
-| Cerebras | محتاج تسجيل | لأ (مبدئيًا) | محتاج تأكيد من صفحة الأسعار | لسه ما اتحققش |
-| Mistral | محتاج تسجيل | لأ (مبدئيًا) | محتاج تأكيد من صفحة الأسعار | لسه ما اتحققش |
+| # | المزوّد | مجاني؟ | مفتاح؟ | الحد الفعلي | المصدر |
+|---|---|---|---|---|---|
+| ١ | Google Gemini | أيوه (free tier) | `GEMINI_KEY` (موجود) | حدود RPM/RPD على المفتاح المجاني | مفتاح في الفولت |
+| ٢ | Cloudflare Workers AI | أيوه — ١٠٠٠٠ Neuron/يوم | لأ (binding `AI`) | بيتصفّر ٠٠:٠٠ UTC، وبعدها الطلبات بتفشل | developers.cloudflare.com/workers-ai/platform/pricing |
+| ٣ | Groq | أيوه | `GROQ_KEY` (مش متظبط) | RPM/RPD/TPM لكل موديل على مستوى المؤسسة | console.groq.com/docs/rate-limits |
+| ٤ | OpenRouter (`:free`) | أيوه للموديلات المجانية | `OPENROUTER_KEY` (مش متظبط) | ٢٠ طلب/دقيقة و٥٠ طلب/يوم لو مفيش رصيد متشترى، ١٠٠٠ لو فيه | openrouter.ai/docs/api-reference/limits |
+| ٥ | Cerebras | Developer tier مجاني | `CEREBRAS_KEY` (مش متظبط) | حدود الطبقة المجانية من لوحة الحساب | inference-docs.cerebras.ai/support/pricing |
+| ٦ | Mistral | فيه طبقة مجانية | `MISTRAL_KEY` (مش متظبط) | الحدود بتتشاف من Admin Panel › API › Rate limits | docs.mistral.ai/deployment/laplateforme/tier |
+| ٧ | AI Horde | أيوه — مجتمعي، مفتاح مجهول `0000000000` | لأ | طوابير، وأولوية حسب المفتاح | aihorde.net |
 
-## ترتيب السلسلة المقترح
-Gemini → Workers AI (binding، مفيش مفتاح) → Groq → OpenRouter :free → AI Horde.
+## اللي اتنفّذ فعلًا
+- السلسلة في `worker/assistant.js`: `ORDER = gemini → workers-ai → groq → openrouter → cerebras → mistral → aihorde`.
+- كل مزوّد ليه مهلة قصيرة لوحده (٨–١٢ ثانية، والهورد ٢٥ ثانية لأنه طابور)، وأي فشل (429/402/timeout/error) بينقّل للي بعده على طول.
+- سقف يومي محافظ لكل مزوّد في `PROVIDER_CAP`، بيتحسب في D1 (`assistant_provider_usage`) وبيتصفّر مع يوم UTC. لو السقف خلص المزوّد بيتخطى من غير ما الطالب يحس.
+- الرد بيرجّع `provider` و`model` و`tries` (اللي اتخطى وليه) — عشان نعرف مين شايل الحمل.
+- لو كل المزوّدين وقعوا، رحومة بتقول الحقيقة: «مش قادرة أرد دلوقتي…» + رقم الدعم، ومش بتألّف إجابة. مفيش فشل صامت.
+- `/assistant/health` بيرجّع قايمة المزوّدين وحالة كل واحد (`ready`) وسقفه.
+- للتجربة: `POST /assistant?skip=gemini` بيشغّل السلسلة من غير جيميني، و`?only=workers-ai` بيخليها على مزوّد واحد بس.
 
-## ملاحظات تنفيذ
-- Workers AI يتضاف كـbinding في wrangler.toml: `[ai] binding = "AI"` — من غير أي مفتاح.
-- كل رد بيرجّع `provider` و`model` في JSON، وبيتسجل صف في D1 (`assistant_log`) عشان نعرف مين شايل الحمل.
-- الحد الحالي: ١٢٠ رسالة/يوم للـIP و١٢٠٠/يوم إجمالًا. لازم يترفع (مثلًا ٤٠٠/IP) مع حد عام أعلى.
+## نتيجة الاختبار على السيرفر الحقيقي
+- عادي: `{"provider":"gemini","model":"gemini-3.1-flash-lite"}`.
+- `?skip=gemini`: `{"provider":"workers-ai","model":"@cf/meta/llama-3.3-70b-instruct-fp8-fast"}` — رد صح عن التسجيل وربط جوجل.
+- `?skip=gemini,workers-ai`: رسالة اعتذار صادقة، والتفاصيل بتقول إن Groq/OpenRouter/Cerebras/Mistral مش متظبطين وإن AI Horde رافض IP السيرفر.
+
+## ملاحظات مهمة
+- موديلات Workers AI القديمة (`@cf/meta/llama-3.1-8b-instruct`) اتشالت من الكتالوج في ٢٠٢٦، فالسلسلة بتستخدم `llama-3.3-70b-instruct-fp8-fast` وبعده `granite-4.0-h-micro` وبعده `llama-4-scout-17b-16e-instruct`. أي موديل جديد يتأكد من developers.cloudflare.com/workers-ai/llms.txt قبل ما يتحط.
+- AI Horde بيرفض IP سيرفرات Cloudflare ("abuse prevention")، فهو موجود كآخر حل لكنه عمليًا مش هيرد من الـWorker. لو عايزينه يشتغل لازم بروكسي أو مفتاح مسجّل.
+- Groq وOpenRouter وCerebras وMistral متظبطين في الكود وجاهزين، بس محتاجين مفاتيح تتحط كأسرار على الـWorker (`wrangler secret put GROQ_KEY` وهكذا). أول ما المفتاح يتحط، المزوّد بيدخل السلسلة لوحده من غير أي تعديل كود.
+- سقف الرسايل الحالي: ١٢٠ رسالة/يوم للـIP و١٢٠٠/يوم إجمالًا — يتظبط مع سقوف المزوّدين لو الاستخدام زاد.
