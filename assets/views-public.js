@@ -519,7 +519,7 @@ function askPasswordThenGoogle(credential) {
     <h3>خطوة أخيرة</h3>
     <p class="small muted" style="margin:8px 0 16px">اتأكدنا من حساب جوجل. اكتب باسورد حسابك على E.RS عشان ندخّلك.</p>
     <div class="field"><label>الباسورد</label>
-      <div class="pass-wrap"><input class="input" type="password" id="gPass" placeholder="••••••••" autocomplete="current-password"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
+      <div class="pass-wrap"><input class="input" type="password" id="gPass" placeholder="الباسورد" autocomplete="current-password"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
     </div>
     <p class="form-note" id="gMsg" style="display:none"></p>
     <button class="btn btn-primary btn-block" id="gGo">دخول</button>
@@ -559,8 +559,12 @@ VIEWS.signup = () => ({
           <div class="pass-wrap"><input class="input" type="password" id="suPass" placeholder="٨ حروف على الأقل" autocomplete="new-password" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
         </div>
         <div class="field"><label>تأكيد الباسورد</label>
-          <div class="pass-wrap"><input class="input" type="password" id="suPass2" placeholder="••••••••" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
+          <div class="pass-wrap"><input class="input" type="password" id="suPass2" placeholder="نفس الباسورد" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
         </div>
+        <label class="small muted" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;line-height:24px">
+          <input type="checkbox" id="suTerms" style="margin-top:6px;width:16px;height:16px;flex:0 0 auto">
+          <span>أوافق على <a href="/terms" style="color:var(--primary);font-weight:700">الشروط والأحكام</a> و<a href="/privacy" style="color:var(--primary);font-weight:700">سياسة الخصوصية</a></span>
+        </label>
         <p class="form-note" id="suMsg" style="display:none"></p>
         <button class="btn btn-primary btn-block btn-lg" type="submit" id="suBtn">إنشاء الحساب</button>
       </form>
@@ -584,6 +588,7 @@ VIEWS.signup = () => ({
       if (!phone) return say('اكتب رقم التليفون صح');
       if (pass.length < 8) return say('الباسورد لازم ٨ حروف على الأقل');
       if (pass !== $('#suPass2').value) return say('الباسورد مش متطابق');
+      if (!$('#suTerms').checked) return say('لازم توافق على الشروط والأحكام الأول');
       const btn = $('#suBtn');
       btn.disabled = true;
       const r = await api('/auth/signup', { body: { name, phone, password: pass } });
@@ -607,9 +612,8 @@ VIEWS.welcome = () => {
   return {
     main: `<section class="section"><div class="wrap">
       <div class="card card-pad" style="max-width:620px;margin:0 auto">
-        <span class="tag pink">الإكمال بجوجل</span>
-        <h1 style="margin-top:12px">كمّل بياناتك يا ${esc(u.name || '')}</h1>
-        <p class="small muted" style="margin:8px 0 16px">البيانات دي بتخلّي المدرسة تعرف مستواك وتتابعك صح.</p>
+        <h1>كمّل بياناتك</h1>
+        <p class="small muted" style="margin:8px 0 16px">${u.name ? 'أهلاً ' + esc(u.name) + ' — ' : ''}البيانات دي بتخلّي المدرسة تعرف مستواك وتتابعك صح.</p>
         <form id="pfForm">
           <div class="field"><label>الاسم</label><input class="input" id="pfName" value="${esc(u.name || '')}" required></div>
           <div class="row" style="gap:12px;flex-wrap:wrap">

@@ -66,10 +66,10 @@ function loginCardHTML(opts) {
     <form id="loginForm">
       <div class="field"><label>رقم التليفون</label><input class="input mono" id="lgPhone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="username" required></div>
       <div class="field" id="pwWrap"><label>الباسورد</label>
-        <div class="pass-wrap"><input class="input" type="password" id="lgPass" placeholder="••••••••" autocomplete="current-password" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
+        <div class="pass-wrap"><input class="input" type="password" id="lgPass" placeholder="الباسورد" autocomplete="current-password" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
       </div>
       <div class="field" id="pw2Wrap" style="display:none"><label>تأكيد الباسورد</label>
-        <div class="pass-wrap"><input class="input" type="password" id="lgPass2" placeholder="••••••••" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
+        <div class="pass-wrap"><input class="input" type="password" id="lgPass2" placeholder="اختار باسورد ٨ حروف على الأقل" minlength="8"><button type="button" class="pass-toggle" data-eye>${ICON.eye}</button></div>
       </div>
       <p class="form-note" id="lgNote" style="display:none"></p>
       <button class="btn btn-primary btn-block btn-lg" type="submit" id="lgBtn">دخول</button>
