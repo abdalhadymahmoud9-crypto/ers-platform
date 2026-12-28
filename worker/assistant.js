@@ -283,7 +283,15 @@ async function callWorkersAI(env, system, contents) {
 }
 
 async function callGroq(env, system, contents) {
-  return openaiChat("https://api.groq.com/openai/v1/chat/completions", env.GROQ_KEY, "llama-3.1-8b-instant", system, contents, null, 8000);
+  /* موديلات Groq المتاحة في ٢٠٢٦: gpt-oss-20b الأساسي، وqwen احتياطي */
+  var models = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
+  var last = { ok: false, error: "fail" };
+  for (var i = 0; i < models.length; i++) {
+    last = await openaiChat("https://api.groq.com/openai/v1/chat/completions", env.GROQ_KEY, models[i], system, contents, null, 8000);
+    if (last.ok) return last;
+    if (last.status === 401 || last.status === 403) return last;
+  }
+  return last;
 }
 
 async function callOpenRouter(env, system, contents) {
