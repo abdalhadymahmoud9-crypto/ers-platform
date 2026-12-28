@@ -427,7 +427,7 @@ VIEWS.privacy = () => ({
       ${[
         ['١. البيانات اللي بنجمعها',
           'عند إنشاء الحساب: الاسم، رقم التليفون، والباسورد. الباسورد بيتخزّن مشفّر (PBKDF2-SHA256) ومحدش يقدر يقراه — لا إحنا ولا أي حد تاني.\n' +
-          'عند إكمال بياناتك: السن، السنة الدراسية (أولى/تانية بكالوريا)، المسار، المحافظة، المدرسة، والعنوان.\n' +
+          'عند إكمال بياناتك: السن، السنة الدراسية (أولى/تانية بكالوريا)، المحافظة، المدرسة، والعنوان.\n' +
           'لو ربطت حسابك بجوجل: الإيميل ومعرّف حساب جوجل بس. مش بنشوف إيميلاتك ولا ملفاتك ولا أي حاجة تانية في حسابك.\n' +
           'تقدّمك على المنصة: الدروس اللي خلّصتها، الأكواد اللي فعّلتها، ومواعيد دخولك.\n' +
           'بيانات تقنية للحماية: نوع المتصفح، ووقت كل محاولة دخول ونتيجتها (نجحت ولا لأ) مع عنوان IP — عشان نحمي حسابك من محاولات الدخول الغلط.'],
@@ -623,8 +623,6 @@ VIEWS.welcome = () => {
               <select class="input" id="pfYear"><option value="أولى بكالوريا">أولى بكالوريا</option><option value="تانية بكالوريا">تانية بكالوريا</option></select></div>
           </div>
           <div class="row" style="gap:12px;flex-wrap:wrap">
-            <div class="field" style="flex:1;min-width:180px"><label>المسار</label>
-              <select class="input" id="pfTrack"><option value="علمي علوم">علمي علوم</option><option value="علمي رياضة">علمي رياضة</option><option value="أدبي">أدبي</option></select></div>
             <div class="field" style="flex:1;min-width:180px"><label>المحافظة</label>
               <select class="input" id="pfGov">${GOVS.map((g) => `<option>${g}</option>`).join('')}</select></div>
           </div>
@@ -643,7 +641,6 @@ VIEWS.welcome = () => {
     </div></section>`,
     after: () => {
       if (p.year) $('#pfYear').value = p.year;
-      if (p.track) $('#pfTrack').value = p.track;
       if (p.governorate) $('#pfGov').value = p.governorate;
       $('#pfForm').onsubmit = async (e) => {
         e.preventDefault();
@@ -656,7 +653,7 @@ VIEWS.welcome = () => {
             name: $('#pfName').value.trim(),
             age: $('#pfAge').value.trim(),
             year: $('#pfYear').value,
-            track: $('#pfTrack').value,
+            track: p.track || '',
             governorate: $('#pfGov').value,
             school: $('#pfSchool').value.trim(),
             address: $('#pfAddress').value.trim()

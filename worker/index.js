@@ -432,8 +432,8 @@ async function handle(req, env) {
       school: clean(b.school, 120)
     };
     const name = clean(b.name, 80) || me.name;
-    if (!profile.year || !profile.track || !profile.governorate) {
-      return json({ error: "\u0627\u0644\u0633\u0646\u0629 \u0648\u0627\u0644\u0645\u0633\u0627\u0631 \u0648\u0627\u0644\u0645\u062D\u0627\u0641\u0638\u0629 \u0645\u0637\u0644\u0648\u0628\u064A\u0646" }, 400, origin);
+    if (!profile.year || !profile.governorate) {
+      return json({ error: "\u0627\u0644\u0633\u0646\u0629 \u0648\u0627\u0644\u0645\u062D\u0627\u0641\u0638\u0629 \u0645\u0637\u0644\u0648\u0628\u064A\u0646" }, 400, origin);
     }
     await env.DB.prepare("UPDATE users SET name = ?, profile = ?, profile_complete = 1 WHERE id = ?").bind(name, JSON.stringify(profile), me.id).run();
     return json({ ok: true, user: { id: me.id, phone: me.phone, name, role: me.role, profile, profile_complete: true, google: !!me.google_sub } }, 200, origin);

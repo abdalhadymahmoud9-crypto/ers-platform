@@ -22,7 +22,6 @@ VIEWS.settings = () => {
   const u = (typeof AUTH !== 'undefined' && AUTH.user()) || state.user || {};
   const p = u.profile || {};
   const years = ['أولى بكالوريا', 'تانية بكالوريا'];
-  const tracks = ['علمي علوم', 'علمي رياضة', 'أدبي'];
   const opt = (list, cur) => list.map((x) => `<option${x === cur ? ' selected' : ''}>${x}</option>`).join('');
   return {
     main: dashShell('settings', `
@@ -37,7 +36,6 @@ VIEWS.settings = () => {
         </div>
         <div class="row" style="gap:12px;flex-wrap:wrap">
           <label class="fld" style="flex:1;min-width:170px"><span>السنة الدراسية</span><select class="input" id="stYear">${opt(years, p.year)}</select></label>
-          <label class="fld" style="flex:1;min-width:170px"><span>المسار</span><select class="input" id="stTrack">${opt(tracks, p.track)}</select></label>
         </div>
         <div class="row" style="gap:12px;flex-wrap:wrap">
           <label class="fld" style="flex:1;min-width:170px"><span>المحافظة</span><select class="input" id="stGov">${opt(GOVS, p.governorate)}</select></label>
@@ -93,7 +91,7 @@ VIEWS.settings = () => {
           name: $('#stName').value.trim(),
           age: $('#stAge').value.trim(),
           year: $('#stYear').value,
-          track: $('#stTrack').value,
+          track: p.track || '',
           governorate: $('#stGov').value,
           school: $('#stSchool').value.trim(),
           address: $('#stAddress').value.trim()
