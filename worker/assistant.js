@@ -238,12 +238,12 @@ function openaiMessages(system, contents) {
   return out;
 }
 
-async function openaiChat(url, key, model, system, contents, extraHeaders, ms) {
+async function openaiChat(url, key, model, system, contents, extraHeaders, ms, maxTokens) {
   var headers = Object.assign({ "Content-Type": "application/json", Authorization: "Bearer " + key }, extraHeaders || {});
   var r = await fetch(url, {
     method: "POST",
     headers: headers,
-    body: JSON.stringify({ model: model, messages: openaiMessages(system, contents), temperature: 0.55, max_tokens: 320 }),
+    body: JSON.stringify({ model: model, messages: openaiMessages(system, contents), temperature: 0.55, max_tokens: maxTokens || 320 }),
     signal: AbortSignal.timeout(ms || 9000)
   });
   var data = await r.json().catch(function () { return {}; });
@@ -297,7 +297,7 @@ async function callGroq(env, system, contents) {
 
 async function callOpenRouter(env, system, contents) {
   /* موديلات :free المتاحة على OpenRouter في ٢٠٢٦ */
-  var models = ["liquid/lfm-3-1.7b:free", "recursive/flint-v1.1:free", "z-ai/glm-5.3:free"];
+  var models = ["liquid/lfm-3-1.7b:free", "z-ai/glm-5.3:free"];
   var last = { ok: false, error: "fail" };
   for (var i = 0; i < models.length; i++) {
     last = await openaiChat(
@@ -307,7 +307,8 @@ async function callOpenRouter(env, system, contents) {
       system,
       contents,
       { "HTTP-Referer": "https://e-rs.web.app", "X-Title": "E.RS Rahoma" },
-      10000
+      12000,
+      900
     );
     if (last.ok) return last;
     if (last.status === 401 || last.status === 403) return last;
