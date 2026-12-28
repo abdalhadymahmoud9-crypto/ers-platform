@@ -173,7 +173,7 @@ VIEWS.dashboard = () => {
         <div style="flex:1;min-width:200px">
           <div class="tiny muted">كمّل اللي بدأته</div>
           <div style="font-weight:800;font-size:18px">${esc(py.title)}</div>
-          <div class="progress-row" style="margin-top:8px"><div class="progress"><span style="width:${courseProgress(py)}%"></span></div><span class="pct">${ar(doneCount)} من ${ar(pyLessons.length)} درس</span></div>
+          <div class="progress-row" style="margin-top:8px"><div class="progress"><span style="width:${courseProgress(py)}%"></span></div><span class="pct">${pyLessons.length ? ar(doneCount) + ' من ' + ar(pyLessons.length) + ' درس' : 'مفيش دروس لسه'}</span></div>
         </div>
         <a class="btn btn-primary" href="${pyLessons.length ? '/lesson/' + py.id + '/' + pyLessons[0].id : '/course/' + py.id}">${pyLessons.length ? 'كمّل الدرس' : 'شوف الكورس'}</a>
       </div>
@@ -254,7 +254,7 @@ VIEWS['my-courses'] = () => {
         <div style="flex:1;min-width:200px">
           <div class="tiny muted">كمّل مشاهدة</div>
           <div style="font-weight:800;font-size:18px">${esc(py.title)}</div>
-          <div class="progress-row" style="margin-top:8px"><div class="progress"><span style="width:${courseProgress(py)}%"></span></div><span class="pct">${ar(state.done.length)} من ${ar(pyLessons.length)} درس</span></div>
+          <div class="progress-row" style="margin-top:8px"><div class="progress"><span style="width:${courseProgress(py)}%"></span></div><span class="pct">${pyLessons.length ? ar(state.done.length) + ' من ' + ar(pyLessons.length) + ' درس' : 'مفيش دروس لسه'}</span></div>
         </div>
         <a class="btn btn-primary" href="${pyLessons.length ? '/lesson/' + py.id + '/' + pyLessons[0].id : '/course/' + py.id}">${pyLessons.length ? 'كمّل الحصة' : 'شوف الكورس'}</a>
       </div>
