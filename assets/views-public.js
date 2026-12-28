@@ -128,17 +128,17 @@ VIEWS.courses = () => {
 
     <section class="section"><div class="wrap">
       <div class="card card-pad" style="margin-bottom:24px">
-        <div class="row" style="gap:8px;margin-bottom:16px">
+        <div class="search-row">
           <input class="input" id="courseSearch" placeholder="ابحث عن كورس بالاسم أو المدرس..." value="${esc(PAGE.courseFilter.q)}">
           <button class="btn btn-primary" id="courseSearchBtn">${ICON.search} ابحث</button>
         </div>
-        <div class="row wrap-row" style="gap:12px 16px">
+        <div class="filter-list">
           ${myGrade()
-            ? `<div class="row" style="gap:8px"><span class="tiny muted">السنة</span><span class="tag pink">${esc(myGrade())}</span><a class="tiny accent" href="/welcome">تغيير</a></div>`
-            : `<div class="row" style="gap:8px"><span class="tiny muted">السنة</span><div class="chips">${chip('grade', 'الكل', 'الكل')}${chip('grade', 'أولى بكالوريا', 'أولى بكالوريا')}${chip('grade', 'تانية بكالوريا', 'تانية بكالوريا')}</div></div>`}
-          <div class="row" style="gap:8px"><span class="tiny muted">الترم</span><div class="chips">${chip('term', 'الكل', 'الكل')}${chip('term', 'الترم الأول', 'الأول')}${chip('term', 'الترم الثاني', 'الثاني')}</div></div>
-          <div class="row" style="gap:8px"><span class="tiny muted">اللغة</span><div class="chips">${chip('lang', 'الكل', 'الكل')}${chip('lang', 'عربي', 'عربي')}${chip('lang', 'إنجليزي', 'إنجليزي')}</div></div>
-          <div class="row" style="gap:8px"><span class="tiny muted">النوع</span><div class="chips">${chip('type', 'الكل', 'الكل')}${chip('type', 'مسجل', 'مسجّل')}${chip('type', 'مباشر', 'مباشر')}</div></div>
+            ? `<div class="filter-row"><span class="filter-label">السنة</span><div class="chips"><span class="tag pink">${esc(myGrade())}</span><a class="chip" href="/welcome">تغيير</a></div></div>`
+            : `<div class="filter-row"><span class="filter-label">السنة</span><div class="chips">${chip('grade', 'الكل', 'الكل')}${chip('grade', 'أولى بكالوريا', 'أولى بكالوريا')}${chip('grade', 'تانية بكالوريا', 'تانية بكالوريا')}</div></div>`}
+          <div class="filter-row"><span class="filter-label">الترم</span><div class="chips">${chip('term', 'الكل', 'الكل')}${chip('term', 'الترم الأول', 'الأول')}${chip('term', 'الترم الثاني', 'الثاني')}</div></div>
+          <div class="filter-row"><span class="filter-label">اللغة</span><div class="chips">${chip('lang', 'الكل', 'الكل')}${chip('lang', 'عربي', 'عربي')}${chip('lang', 'إنجليزي', 'إنجليزي')}</div></div>
+          <div class="filter-row"><span class="filter-label">النوع</span><div class="chips">${chip('type', 'الكل', 'الكل')}${chip('type', 'مسجل', 'مسجّل')}${chip('type', 'مباشر', 'مباشر')}</div></div>
         </div>
       </div>
 
@@ -318,7 +318,7 @@ VIEWS.search = () => {
 /* ---------------- library ---------------- */
 function bookCard(b) {
   return `<article class="card course-card">
-    <div class="course-top" style="height:96px">${ICON[b.icon] || ICON.book}</div>
+    <div class="course-top" style="height:96px"><span class="ct-ico">${ICON[b.icon] || ICON.book}</span></div>
     <div class="course-body">
       <h3>${esc(b.title)}</h3>
       <p>${esc(b.author)} • ${ar(b.pages)} صفحة</p>

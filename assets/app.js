@@ -107,19 +107,29 @@ function sidebarHTML(active) {
 }
 
 function footerHTML() {
+  const wa = String(CONTACT.whatsapp || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
   return `<footer class="footer"><div class="wrap footer-inner">
-    <div class="row" style="gap:16px">${logo()}<span class="small muted">أكاديمية برمجة للطلبة — من أول سطر كود.</span></div>
-    <div class="footer-links">
+    <div class="footer-brand">
+      ${logo()}
+      <p class="footer-tag">أكاديمية برمجة للطلبة<span>من أول سطر كود.</span></p>
+    </div>
+    <nav class="footer-links" aria-label="روابط الموقع">
       <a href="/terms">الشروط والأحكام</a>
       <a href="/privacy">سياسة الخصوصية</a>
       <a href="/join">انضم لينا</a>
       <a href="/search">بحث</a>
       <a href="/dashboard">لوحة التحكم</a>
-      <a href="https://wa.me/${CONTACT.whatsapp.replace(/[^\d+]/g, '').replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب <span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap;margin-inline-start:4px">${esc(CONTACT.whatsappDisplay)}</span></a>
-      ${CONTACT.telegram ? `<a href="https://t.me/${esc(String(CONTACT.telegram).replace(/^@/, ''))}" target="_blank" rel="noopener">تليجرام</a>` : ''}
+    </nav>
+    <div class="footer-contact">
+      <span class="footer-contact-label">${esc(CONTACT.supportLabel)}</span>
+      <a class="footer-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>
+      <span class="footer-num mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>
+      ${CONTACT.telegram
+        ? `<a class="footer-wa" href="https://t.me/${esc(String(CONTACT.telegram).replace(/^@/, ''))}" target="_blank" rel="noopener">تليجرام</a>`
+        : `<span class="footer-wa is-placeholder" title="${esc(CONTACT.telegramPending)}">تليجرام · قريبًا</span>`}
     </div>
     <div class="footer-bottom">
-      <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦</span>
+      <span class="footer-copy">كل الحقوق محفوظة <span dir="ltr">E.RS</span> ٢٠٢٦</span>
       <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">Designed &amp; built by <span class="credit-mark"><img class="wm-light" src="/assets/abdalhady-wordmark-light.svg" alt="Abdalhady" width="1024" height="256"><img class="wm-dark" src="/assets/abdalhady-wordmark-on-dark.svg" alt="Abdalhady" width="1024" height="256"></span></a>
     </div>
   </div></footer>`;
@@ -151,7 +161,7 @@ function closeModal() {
 function courseCard(c) {
   const done = courseProgress(c);
   return `<article class="card course-card">
-    <div class="course-top">${ICON[c.icon] || ICON.code}</div>
+    <div class="course-top"><span class="ct-initial">${esc((c.title || "E").replace(/^كورس\s*/, "").charAt(0))}</span><span class="ct-ico">${ICON[c.icon] || ICON.code}</span></div>
     <div class="course-body">
       <h3>${esc(c.title)}</h3>
       <p>${esc(c.desc)}</p>

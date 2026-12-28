@@ -72,7 +72,7 @@ img {max-width: 100%; display: block}
 .nav-links a.active {color: var(--primary-ink); background: var(--primary-soft)}
 
 .nav-actions {display: flex; align-items: center; gap: 8px}
-.nav-actions .btn-primary, .nav-actions .btn-outline {padding-block: 8px; min-height: 48px; font-size: 16px; line-height: 28px}
+.nav-actions .btn-primary, .nav-actions .btn-outline {padding-block: 10px; min-height: var(--btn-h)}
 .icon-btn {width: 38px; height: 38px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); cursor: pointer; transition: .18s}
 .icon-btn:hover {color: var(--primary); border-color: var(--primary)}
 .icon-btn svg {width: 16px; height: 16px}
@@ -608,3 +608,69 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
   background: var(--primary-soft); color: var(--primary-ink); font-weight: 800; margin-inline-start: 2px;
 }
 .btn svg { flex: 0 0 auto }
+
+/* ============================================================
+   إصلاحات المقاسات: الفوتر + بحث الكورسات + الفلاتر + غلاف الكورس
+   ============================================================ */
+
+/* ---------- الفوتر: عمود واحد مضبوط، مفيش خروج عن العرض ---------- */
+.footer-inner {display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); padding: var(--s-5) 0; flex-wrap: nowrap}
+.footer-brand {display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; min-width: 0}
+.footer-brand .brand-name {white-space: nowrap}
+.footer-tag {margin: 0; font-size: var(--t-xs); line-height: var(--t-xs-lh); color: var(--ink-2)}
+.footer-tag span {display: block}
+.footer-links {display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--t-sm); line-height: var(--t-sm-lh); color: var(--ink-2); min-width: 0}
+.footer-links a {white-space: nowrap}
+.footer-contact {display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-size: var(--t-sm); min-width: 0}
+.footer-contact-label {font-weight: 800; color: var(--ink); white-space: nowrap}
+.footer-num {direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-size: var(--t-xs); color: var(--ink-2)}
+.footer-wa {white-space: nowrap; color: var(--primary-ink); font-weight: 800}
+.footer-wa.is-placeholder {color: var(--ink-3); font-weight: 700}
+.footer-bottom {display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-3); min-width: 0}
+.footer-copy {font-size: var(--t-xs); line-height: var(--t-xs-lh); color: var(--ink-2); white-space: nowrap}
+.footer-copy span[dir="ltr"] {unicode-bidi: isolate}
+
+@media (max-width: 640px) {
+  .footer-inner {padding-bottom: 88px} /* مساحة لزر رحومة العايم */
+  .footer-bottom {flex-direction: column; align-items: flex-start}
+}
+
+/* ---------- بحث الكورسات ---------- */
+.search-row {display: flex; gap: var(--s-2); align-items: stretch; margin-bottom: var(--s-4)}
+.search-row .input {flex: 1 1 auto; min-width: 0; height: var(--btn-h)}
+.search-row .btn {flex: 0 0 auto; height: var(--btn-h); min-height: var(--btn-h)}
+@media (max-width: 480px) {
+  .search-row {flex-direction: column}
+  .search-row .btn {width: 100%}
+}
+
+/* ---------- صفوف الفلاتر: عمود ثابت للتسمية + شرائح على سطر واحد ---------- */
+.filter-list {display: flex; flex-direction: column; gap: var(--s-2)}
+.filter-row {display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s-2); align-items: start}
+.filter-label {font-size: var(--t-xs); line-height: var(--t-sm-lh); color: var(--ink-3); white-space: nowrap; padding-block: 6px}
+.filter-row .chips {display: flex; flex-wrap: wrap; gap: var(--s-1); min-width: 0}
+@media (max-width: 400px) {
+  .filter-row {grid-template-columns: 1fr}
+  .filter-label {padding-block: 0}
+}
+
+/* ---------- غلاف الكورس: هوية بدل الصندوق الفاضي ---------- */
+.course-top {
+  height: 132px; display: flex; align-items: center; justify-content: center; gap: var(--s-3);
+  background: radial-gradient(120% 120% at 80% 0%, var(--primary-soft) 0%, var(--surface-3) 45%, var(--surface) 100%);
+  border-bottom: 1px solid var(--line-2); color: var(--primary); position: relative; overflow: hidden;
+}
+.course-top::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(var(--line-2) 1px, transparent 1px), linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+  background-size: 24px 24px; opacity: .45; pointer-events: none;
+}
+.course-top .ct-initial {
+  position: relative; z-index: 1; font-family: Poppins, var(--font); font-weight: 700;
+  font-size: 38px; line-height: 1; color: var(--primary-ink);
+}
+.course-top .ct-ico {
+  position: relative; z-index: 1; width: 44px; height: 44px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center;
+}
+.course-top .ct-ico svg {width: 20px; height: 20px}
