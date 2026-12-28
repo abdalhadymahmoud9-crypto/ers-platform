@@ -115,6 +115,7 @@ function footerHTML() {
       <a href="/join">انضم لينا</a>
       <a href="/search">بحث</a>
       <a href="/dashboard">لوحة التحكم</a>
+      <a href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب <span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap;margin-inline-start:4px">${esc(CONTACT.whatsappDisplay)}</span></a>
     </div>
     <div class="footer-bottom">
       <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦ — المهندسة رحمة سامح</span>

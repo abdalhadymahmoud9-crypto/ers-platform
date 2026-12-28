@@ -476,7 +476,7 @@ VIEWS.join = () => ({
     <div class="card card-pad" style="background:var(--surface-2)">
       <h2>جاهز تبدأ معانا؟</h2>
       <div class="grid grid-3" style="margin-top:16px">
-        ${[['١', 'أنشئ حسابك', 'بالإيميل وكلمة سر بسيطة.'], ['٢', 'اختار كورسك', 'حسب سنتك ومستواك.'], ['٣', 'ابدأ أول حصة', 'فيديو + كود + اختبار.']].map(([n, t, d]) => `<div><div style="font-size:14px;font-weight:800;color:var(--primary)">خطوة ${n}</div><div style="font-weight:800;margin-top:4px">${t}</div><div class="small muted">${d}</div></div>`).join('')}
+        ${[['١', 'أنشئ حسابك', 'برقم موبايلك وكلمة سر بسيطة.'], ['٢', 'اختار كورسك', 'حسب سنتك ومستواك.'], ['٣', 'ابدأ أول حصة', 'فيديو + كود + اختبار.']].map(([n, t, d]) => `<div><div style="font-size:14px;font-weight:800;color:var(--primary)">خطوة ${n}</div><div style="font-weight:800;margin-top:4px">${t}</div><div class="small muted">${d}</div></div>`).join('')}
       </div>
       <a class="btn btn-primary btn-lg" style="margin-top:24px" href="/signup">ابدأ الآن</a>
     </div>
