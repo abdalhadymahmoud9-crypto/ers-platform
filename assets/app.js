@@ -508,11 +508,6 @@ function addDaysISO(days) { const d = new Date(); d.setDate(d.getDate() + Number
 
 /* ---------- roles ---------- */
 function setRole(r) { state.role = r; save('role'); }
-function roleSwitchHTML() {
-  const r = state.role || 'student';
-  const items = [['student', 'طالب', '#/dashboard'], ['teacher', 'مدرس', '#/teacher'], ['admin', 'أدمن', '#/admin']];
-  return `<div class="role-switch" role="group" aria-label="تبديل الدور">${items.map(([k, l, h]) => `<a href="${h}" class="${r === k ? 'on' : ''}" onclick="setRole('${k}')">${l}</a>`).join('')}</div>`;
-}
 
 /* ---------- video player: site-branded, watermark, no download/share ---------- */
 const VP_ICON = {
