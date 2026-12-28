@@ -674,3 +674,17 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
   background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center;
 }
 .course-top .ct-ico svg {width: 20px; height: 20px}
+
+/* ---------- الهيدر على الموبايل: مفيش عنصر يخرج من الكارت ---------- */
+.nav {max-width: 100%; min-width: 0}
+.nav > * {min-width: 0}
+.brand {min-width: 0}
+.brand-text {min-width: 0; overflow: hidden}
+.brand-name {white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%}
+.nav-actions {flex: 0 0 auto}
+@media (max-width: 460px) {
+  .nav {gap: 6px; padding: 8px 10px}
+  .brand-name {display: none}
+  .icon-btn {width: 36px; height: 36px}
+  .nav-actions {gap: 6px}
+}
