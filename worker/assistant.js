@@ -295,15 +295,23 @@ async function callGroq(env, system, contents) {
 }
 
 async function callOpenRouter(env, system, contents) {
-  return openaiChat(
-    "https://openrouter.ai/api/v1/chat/completions",
-    env.OPENROUTER_KEY,
-    "meta-llama/llama-3.3-70b-instruct:free",
-    system,
-    contents,
-    { "HTTP-Referer": "https://e-rs.web.app", "X-Title": "E.RS Rahoma" },
-    10000
-  );
+  /* موديلات :free المتاحة على OpenRouter في ٢٠٢٦ */
+  var models = ["z-ai/glm-5.3:free", "nvidia/nemotron-3.5-lightning:free", "liquid/lfm-3-1.7b:free"];
+  var last = { ok: false, error: "fail" };
+  for (var i = 0; i < models.length; i++) {
+    last = await openaiChat(
+      "https://openrouter.ai/api/v1/chat/completions",
+      env.OPENROUTER_KEY,
+      models[i],
+      system,
+      contents,
+      { "HTTP-Referer": "https://e-rs.web.app", "X-Title": "E.RS Rahoma" },
+      10000
+    );
+    if (last.ok) return last;
+    if (last.status === 401 || last.status === 403) return last;
+  }
+  return last;
 }
 
 async function callCerebras(env, system, contents) {
