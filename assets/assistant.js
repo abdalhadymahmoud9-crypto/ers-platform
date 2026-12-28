@@ -99,7 +99,7 @@
       '<path d="M11 15.5c0-2.2 1.8-4 4-4h10c2.2 0 4 1.8 4 4v8c0 2.2-1.8 4-4 4H11z" fill="#E82B80" opacity=".12"/>' +
       '<circle cx="15.5" cy="19" r="1.7" fill="#2A0D1B"/><circle cx="24.5" cy="19" r="1.7" fill="#2A0D1B"/>' +
       '<path d="' + mood + '" stroke="#2A0D1B" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<text x="20" y="35" text-anchor="middle" font-family="Almarai, sans-serif" font-size="7" font-weight="800" fill="#B3155C">س</text></svg>';
+      '<text x="20" y="35" text-anchor="middle" font-family="Almarai, sans-serif" font-size="7" font-weight="800" fill="#B3155C">" + (R.initial || "ر") + "</text></svg>';
   }
 
   var ICONS = {
