@@ -262,9 +262,10 @@ async function handle(req, env) {
   if (path === "/auth/status" && method === "POST") {
     const { phone } = await body(req);
     const p = normPhone(phone);
-    const allowed = !!ALLOWED[p];
     /* الاسم والدور ميتنقلوش قبل تسجيل الدخول: الواجهة بتاخدهم من /me أو من رد /auth/login */
     const u = await env.DB.prepare("SELECT pw_hash FROM users WHERE phone = ?").bind(p).first();
+    /* مسموح = من قائمة الإدارة/المدرسين، أو حساب موجود بالفعل وله باسورد (طلبة كتير) */
+    const allowed = !!ALLOWED[p] || !!(u && u.pw_hash);
     return json({ allowed, hasPassword: !!(u && u.pw_hash) }, 200, origin);
   }
   if (path === "/auth/set-password" && method === "POST") {
