@@ -614,7 +614,7 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
    ============================================================ */
 
 /* ---------- الفوتر: عمود واحد مضبوط، مفيش خروج عن العرض ---------- */
-.footer-inner {display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); padding: var(--s-5) 0; flex-wrap: nowrap}
+.footer-inner {display: flex; flex-direction: column; align-items: stretch; gap: var(--s-4); padding: var(--s-5) 16px; flex-wrap: nowrap}
 .footer-brand {display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; min-width: 0}
 .footer-brand .brand-name {white-space: nowrap}
 .footer-tag {margin: 0; font-size: var(--t-xs); line-height: var(--t-xs-lh); color: var(--ink-2)}
