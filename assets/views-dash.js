@@ -26,7 +26,7 @@ VIEWS.settings = () => {
   const opt = (list, cur) => list.map((x) => `<option${x === cur ? ' selected' : ''}>${x}</option>`).join('');
   return {
     main: dashShell('settings', `
-      ${u.must_change_pw ? `<div class="card card-pad" style="margin-bottom:14px;border-color:#f0c9a0;background:#fff8ef"><b>لازم تغيّر الباسورد.</b> <span class="small">الباسورد اللي بتدخل بيه مؤقت — غيّره دلوقتي من كارت «تغيير الباسورد» اللي تحت.</span></div>` : ''}
+      ${u.must_change_pw ? `<div class="card card-pad" style="margin-bottom:14px;border-color:#f0c9a0;background:#fff8ef;color:#3a2a12"><b>لازم تغيّر الباسورد.</b> <span class="small">الباسورد اللي بتدخل بيه مؤقت — غيّره دلوقتي من كارت «تغيير الباسورد» اللي تحت.</span></div>` : ''}
       <div class="page-head" style="padding:6px 0 14px"><h1>الإعدادات</h1><p>بياناتك، باسوردك، وربط حسابك بجوجل.</p></div>
 
       <div class="card card-pad">
