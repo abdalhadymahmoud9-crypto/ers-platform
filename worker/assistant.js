@@ -187,6 +187,201 @@ async function callGemini(env, system, contents) {
   return { ok: false, error: lastErr };
 }
 
+/* ---------- سلسلة المزوّدين المجانيين: Gemini → Workers AI → Groq → OpenRouter → Cerebras → Mistral → AI Horde ---------- */
+
+var ORDER = ["gemini", "workers-ai", "groq", "openrouter", "cerebras", "mistral", "aihorde"];
+
+/* سقف يومي محافظ لكل مزوّد عشان نفضل جوه الطبقة المجانية (بيتصفّر ٠٠:٠٠ UTC) */
+var PROVIDER_CAP = { gemini: 400, "workers-ai": 600, groq: 400, openrouter: 40, cerebras: 400, mistral: 200, aihorde: 60 };
+
+function providerReady(env, id) {
+  if (id === "gemini") return !!env.GEMINI_KEY;
+  if (id === "workers-ai") return !!env.AI;
+  if (id === "aihorde") return true;
+  if (id === "groq") return !!env.GROQ_KEY;
+  if (id === "openrouter") return !!env.OPENROUTER_KEY;
+  if (id === "cerebras") return !!env.CEREBRAS_KEY;
+  if (id === "mistral") return !!env.MISTRAL_KEY;
+  return false;
+}
+
+async function providerBudget(env, id) {
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS assistant_provider_usage (provider TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (provider, day))"
+    ).run();
+    var day = new Date().toISOString().slice(0, 10);
+    var row = await env.DB.prepare("SELECT n FROM assistant_provider_usage WHERE provider = ? AND day = ?").bind(id, day).first();
+    return !row || row.n < (PROVIDER_CAP[id] || 100);
+  } catch (e) {
+    return true;
+  }
+}
+
+async function bumpProvider(env, id) {
+  try {
+    var day = new Date().toISOString().slice(0, 10);
+    await env.DB.prepare(
+      "INSERT INTO assistant_provider_usage(provider, day, n) VALUES (?,?,1) ON CONFLICT(provider, day) DO UPDATE SET n = n + 1"
+    ).bind(id, day).run();
+  } catch (e) {}
+}
+
+function openaiMessages(system, contents) {
+  var out = [{ role: "system", content: system }];
+  (contents || []).forEach(function (c) {
+    out.push({
+      role: c.role === "model" ? "assistant" : "user",
+      content: (c.parts || []).map(function (p) { return p.text || ""; }).join("")
+    });
+  });
+  return out;
+}
+
+async function openaiChat(url, key, model, system, contents, extraHeaders, ms) {
+  var headers = Object.assign({ "Content-Type": "application/json", Authorization: "Bearer " + key }, extraHeaders || {});
+  var r = await fetch(url, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify({ model: model, messages: openaiMessages(system, contents), temperature: 0.55, max_tokens: 320 }),
+    signal: AbortSignal.timeout(ms || 9000)
+  });
+  var data = await r.json().catch(function () { return {}; });
+  if (!r.ok) {
+    var e = (data && data.error) || {};
+    var msg = e.message || e || ("HTTP " + r.status);
+    return { ok: false, error: String(msg).slice(0, 160), status: r.status };
+  }
+  var ch = (data.choices || [])[0] || {};
+  var text = String((ch.message && ch.message.content) || "").trim();
+  if (!text) return { ok: false, error: "empty" };
+  return { ok: true, text: text, model: model };
+}
+
+async function callWorkersAI(env, system, contents) {
+  if (!env.AI) return { ok: false, error: "no binding" };
+  var models = ["@cf/meta/llama-3.1-8b-instruct"];
+  var lastErr = "";
+  for (var i = 0; i < models.length; i++) {
+    try {
+      var out = await Promise.race([
+        env.AI.run(models[i], {
+          messages: openaiMessages(system, contents),
+          max_tokens: 320,
+          temperature: 0.55
+        }),
+        new Promise(function (res) { setTimeout(function () { res(null); }, 12000); })
+      ]);
+      var text = String((out && (out.response || out.result || "")) || "").trim();
+      if (text) return { ok: true, text: text, model: models[i] };
+      lastErr = "empty";
+    } catch (e) {
+      lastErr = String((e && e.message) || e).slice(0, 160);
+    }
+  }
+  return { ok: false, error: lastErr || "fail" };
+}
+
+async function callGroq(env, system, contents) {
+  return openaiChat("https://api.groq.com/openai/v1/chat/completions", env.GROQ_KEY, "llama-3.1-8b-instant", system, contents, null, 8000);
+}
+
+async function callOpenRouter(env, system, contents) {
+  return openaiChat(
+    "https://openrouter.ai/api/v1/chat/completions",
+    env.OPENROUTER_KEY,
+    "meta-llama/llama-3.3-70b-instruct:free",
+    system,
+    contents,
+    { "HTTP-Referer": "https://e-rs.web.app", "X-Title": "E.RS Rahoma" },
+    10000
+  );
+}
+
+async function callCerebras(env, system, contents) {
+  return openaiChat("https://api.cerebras.ai/v1/chat/completions", env.CEREBRAS_KEY, "llama3.1-8b", system, contents, null, 8000);
+}
+
+async function callMistral(env, system, contents) {
+  return openaiChat("https://api.mistral.ai/v1/chat/completions", env.MISTRAL_KEY, "mistral-small-latest", system, contents, null, 9000);
+}
+
+/* AI Horde: مجتمعي ومجاني بلا مفتاح، بس بطوابير — فبنجرّبه آخر واحد بمهلة قصيرة */
+async function callHorde(env, system, contents) {
+  var convo = (contents || []).map(function (c) {
+    return (c.role === "model" ? "رحومة" : "الطالب") + ": " + (c.parts || []).map(function (p) { return p.text || ""; }).join("");
+  }).join("\n");
+  var prompt = system + "\n\n=== المحادثة ===\n" + convo + "\nرحومة:";
+  try {
+    var r = await fetch("https://aihorde.net/api/v2/generate/text/async", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: "0000000000", "Client-Agent": "ers-rahoma:1.0" },
+      body: JSON.stringify({
+        prompt: prompt.slice(0, 6000),
+        params: { max_length: 200, max_context_length: 2048, temperature: 0.55, rep_pen: 1.06, top_p: 0.9 }
+      }),
+      signal: AbortSignal.timeout(8000)
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok || !d || !d.id) return { ok: false, error: String((d && d.message) || ("HTTP " + r.status)).slice(0, 160) };
+    var id = d.id;
+    for (var i = 0; i < 9; i++) {
+      await new Promise(function (res) { setTimeout(res, 2000); });
+      var s = null;
+      try {
+        var sr = await fetch("https://aihorde.net/api/v2/generate/text/status/" + encodeURIComponent(id), {
+          headers: { apikey: "0000000000", "Client-Agent": "ers-rahoma:1.0" },
+          signal: AbortSignal.timeout(6000)
+        });
+        s = await sr.json();
+      } catch (e) { continue; }
+      if (!s) continue;
+      if (s.faulted) return { ok: false, error: "faulted" };
+      var g = (s.generations || [])[0];
+      if (s.done && g && g.text) return { ok: true, text: String(g.text).trim(), model: "aihorde:" + (g.model || "community") };
+    }
+    return { ok: false, error: "queue-timeout" };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e).slice(0, 160) };
+  }
+}
+
+async function callProvider(env, id, system, contents) {
+  if (id === "gemini") return callGemini(env, system, contents);
+  if (id === "workers-ai") return callWorkersAI(env, system, contents);
+  if (id === "groq") return callGroq(env, system, contents);
+  if (id === "openrouter") return callOpenRouter(env, system, contents);
+  if (id === "cerebras") return callCerebras(env, system, contents);
+  if (id === "mistral") return callMistral(env, system, contents);
+  if (id === "aihorde") return callHorde(env, system, contents);
+  return { ok: false, error: "unknown provider" };
+}
+
+/* السلسلة: بنجرّب بالترتيب، وبنعدّي أي مزوّد مش متظبط أو خلص سقفه اليومي */
+async function askProviders(env, system, contents, only, skip) {
+  var order = ORDER.slice();
+  if (only && only.length) order = order.filter(function (p) { return only.indexOf(p) > -1; });
+  if (skip && skip.length) order = order.filter(function (p) { return skip.indexOf(p) < 0; });
+  var tries = [];
+  for (var i = 0; i < order.length; i++) {
+    var id = order[i];
+    if (!providerReady(env, id)) { tries.push(id + ":not-configured"); continue; }
+    if (!(await providerBudget(env, id))) { tries.push(id + ":daily-cap"); continue; }
+    var res = null;
+    try {
+      res = await callProvider(env, id, system, contents);
+    } catch (e) {
+      res = { ok: false, error: String((e && e.message) || e).slice(0, 160) };
+    }
+    if (res && res.ok) {
+      await bumpProvider(env, id);
+      return { ok: true, text: res.text, model: res.model, provider: id, tries: tries };
+    }
+    tries.push(id + ":" + String((res && res.error) || "fail").slice(0, 120));
+  }
+  return { ok: false, tries: tries };
+}
+
 /* لو مش أول رسالة: شيل أي ترحيب في أول الرد (الموديل بيسيبها أحيانًا) */
 function stripGreeting(text) {
   return String(text || "")
@@ -195,14 +390,26 @@ function stripGreeting(text) {
     .trim();
 }
 
+function providerReport(env) {
+  return ORDER.map(function (id) {
+    return { id: id, ready: providerReady(env, id), cap: PROVIDER_CAP[id] || 100 };
+  });
+}
+
 export async function handleAssistant(req, env, origin) {
   var url = new URL(req.url);
   if (url.pathname.replace(/\/+$/, "") === "/assistant/health") {
-    return jsonOut({ ok: true, service: "ers-assistant", model: MODELS[0].id, key: env.GEMINI_KEY ? "set" : "missing" }, 200, origin);
+    var rep = providerReport(env);
+    var ready = rep.filter(function (p) { return p.ready; }).map(function (p) { return p.id; });
+    return jsonOut({ ok: ready.length > 0, service: "ers-assistant", model: MODELS[0].id, providers: rep, ready: ready }, 200, origin);
   }
   if (req.method === "OPTIONS") return jsonOut({}, 204, origin);
   if (req.method !== "POST") return jsonOut({ error: "method not allowed" }, 405, origin);
-  if (!env.GEMINI_KEY) return jsonOut({ error: "المساعدة مش متظبطة على السيرفر دلوقتي — كلّم الدعم الفني." }, 503, origin);
+
+  var only = String(url.searchParams.get("only") || "").split(",").filter(Boolean);
+  var skip = String(url.searchParams.get("skip") || "").split(",").filter(Boolean);
+  if (!providerReport(env).some(function (p) { return p.ready; }))
+    return jsonOut({ error: "المساعدة مش متظبطة على السيرفر دلوقتي — كلّم الدعم الفني." }, 503, origin);
 
   var body = {};
   try { body = await req.json(); } catch (e) {}
@@ -216,14 +423,18 @@ export async function handleAssistant(req, env, origin) {
   }
 
   var system = RULES + "\n\n=== معلومات المنصة ===\n" + PLATFORM + (await knowledgeFromDb(env)) + "\n" + ctxBlock(body.ctx);
-  var res = await callGemini(env, system, contents);
+  var res = await askProviders(env, system, contents, only, skip);
   if (!res.ok) {
-    return jsonOut({ error: "مش قادرة أرد دلوقتي. جرّب تاني بعد شوية أو كلّم الدعم الفني من صفحة «تواصل».", detail: res.error }, 502, origin);
+    /* كل المزوّدين واقعين: رحومة بتقول الحقيقة، مش بتألّف إجابة */
+    return jsonOut({
+      error: "مش قادرة أرد دلوقتي. جرّب تاني بعد شوية أو كلّم الدعم الفني من صفحة «تواصل».",
+      detail: (res.tries || []).join(" | ")
+    }, 502, origin);
   }
   var replyText = res.text;
   if (body.ctx && body.ctx.first === false) {
     var stripped = stripGreeting(replyText);
     if (stripped.length > 12) replyText = stripped;
   }
-  return jsonOut({ reply: replyText, model: res.model }, 200, origin);
+  return jsonOut({ reply: replyText, provider: res.provider, model: res.model, tries: res.tries }, 200, origin);
 }
