@@ -64,7 +64,7 @@ grade = <span class="s">"أولى بكالوريا"</span>
           <h2>جاهز تبدأ أول سطر كود؟</h2>
           <p class="small muted" style="margin-top:8px">سجّل حسابك مجانًا، وابدأ أول حصة في المسار المناسب ليك.</p>
         </div>
-        <div class="row"><a class="btn btn-outline" href="/courses">شوف الكورسات</a><a class="btn btn-primary" href="/signup">ابدأ مجانًا دلوقتي</a></div>
+        <div class="row cta-row"><a class="btn btn-outline" href="/courses">شوف الكورسات</a><a class="btn btn-primary" href="/signup">ابدأ مجانًا دلوقتي</a></div>
       </div>
     </div></section>`,
     after() {

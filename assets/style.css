@@ -581,3 +581,13 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
 /* شبكة كروت الكورسات: تتوسط وتتمدد بدل ما تسيب فراغ على الجنب */
 .courses-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 380px)); justify-content: center; }
 @media (max-width: 700px) { .courses-grid { grid-template-columns: 1fr; justify-content: stretch; } }
+
+/* ---------- صف أزرار الـCTA: ما يخرجش بره الكارت على أي عرض ---------- */
+.row.cta-row {flex-wrap: wrap; gap: 12px; align-items: stretch}
+.row.cta-row .btn {flex: 0 1 auto; min-width: 0; max-width: 100%}
+@media (max-width: 560px) {
+  .row.cta-row {flex-direction: column; align-items: stretch}
+  .row.cta-row .btn {width: 100%; justify-content: center}
+}
+/* حماية عامة: أي صف فيه أزرار يلف بدل ما يخرج بره الكارت */
+.row:has(> .btn) {flex-wrap: wrap}
