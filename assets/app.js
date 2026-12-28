@@ -126,7 +126,7 @@ function footerHTML() {
     </div>
     <div class="footer-bottom">
       <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦ — المهندسة رحمة سامح</span>
-      <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">تصميم عبدالهادي</a>
+      <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">Designed by Abdalhady</a>
     </div>
   </div></footer>`;
 }
