@@ -409,8 +409,19 @@
     }).observe(app, { childList: true, subtree: true });
   }
 
+  /* الزر العايم بيختفي وهو فوق الفوتر، عشان ميقعدش على أي نص */
+  function hideOverFooter() {
+    var f = document.querySelector('.footer') || document.querySelector('footer');
+    if (!f || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        fab.classList.toggle('salma-fab-away', e.isIntersecting && e.intersectionRatio > 0.25);
+      });
+    }, { threshold: [0, 0.25, 0.6] }).observe(f);
+  }
+
   function boot() {
-    build(); seedNotes(); deliver(); paintBadge(); hookDone(); injectLessonButton(); decorateStates(); watch();
+    build(); seedNotes(); deliver(); paintBadge(); hookDone(); injectLessonButton(); decorateStates(); watch(); hideOverFooter();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
