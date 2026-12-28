@@ -447,7 +447,14 @@ function renderStaff() {
   $$('[data-reset-student]').forEach((b) => b.onclick = async () => {
     const id = b.dataset.resetStudent;
     const st = (STUDENTS || []).filter((x) => x.id === id)[0] || {};
-    if (!confirm('نعمل باسورد مؤقت لـ' + (st.name || 'الطالب') + '؟ الباسورد القديم هيتقفل على كل الأجهزة.')) return;
+    if (b.dataset.armed !== '1') {
+      b.dataset.armed = '1';
+      b.dataset.label = b.textContent;
+      b.textContent = 'متأكد؟';
+      setTimeout(() => { if (b.dataset.armed === '1') { b.dataset.armed = '0'; b.textContent = b.dataset.label; } }, 4000);
+      return;
+    }
+    b.dataset.armed = '0';
     b.disabled = true;
     const r = await api('/admin/reset-password', { body: { phone: st.phone } });
     b.disabled = false;
