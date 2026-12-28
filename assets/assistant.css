@@ -106,6 +106,7 @@
 .salma-tabs { display: flex; gap: var(--s-2); padding: var(--s-2) var(--s-4) 0 }
 .salma-tab {
   border: 0;
+  letter-spacing: .2px;
   background: transparent;
   padding: 8px 12px;
   border-radius: 999px;
@@ -281,3 +282,12 @@
 .btn.salma-nope { display: inline-flex; align-items: center; gap: 8px; margin-block-start: var(--s-3); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary-ink); font-weight: 800; font-size: 14px; cursor: pointer }
 .btn.salma-nope:hover { background: var(--primary); color: #fff }
 .btn.salma-nope .salma-pose { width: 24px; height: 24px }
+
+/* البديل المؤقت للماسكوت: إطار متقطّع عشان يبان إنه مش الصورة النهائية */
+.salma-pose-fallback { position: relative; border-radius: 12px; outline: 1px dashed var(--primary); outline-offset: 1px }
+.salma-pose-fallback::after {
+  content: "مؤقت"; position: absolute; inset-block-end: -6px; inset-inline-start: 50%; transform: translateX(-50%);
+  font-size: 9px; line-height: 12px; padding: 0 3px; border-radius: 4px; background: var(--surface); color: var(--primary-ink);
+  font-family: var(--font); white-space: nowrap; pointer-events: none;
+}
+.salma-ava .salma-pose-fallback::after { display: none }

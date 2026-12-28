@@ -56,8 +56,8 @@
         return '<img class="salma-pose" data-pose="' + n + '" width="' + px + '" height="' + px +
           '" src="' + src + '" alt="" loading="lazy" decoding="async">';
       }
-      return '<span class="salma-pose salma-pose-fallback" data-pose="' + n + '" style="width:' + px + 'px;height:' + px +
-        'px" aria-hidden="true">' + fallbackFace(n) + '</span>';
+      return '<span class="salma-pose salma-pose-fallback" data-pose="' + n + '" data-temp="1" title="صورة مؤقتة — الماسكوت المتحرك لسه مش منشور" style="width:' + px + 'px;height:' + px +
+        'px">' + fallbackFace(n) + '</span>';
     },
     state: function (kind, o) {
       var x = o || {};
@@ -292,7 +292,7 @@
       '</div>' +
       '<div class="salma-tabs" role="tablist">' +
         '<button class="salma-tab" role="tab" id="salmaTabChat" aria-selected="true" aria-controls="salmaChat">محادثة</button>' +
-        '<button class="salma-tab" role="tab" id="salmaTabNotes" aria-selected="false" aria-controls="salmaNotes">تنبيهات <span class="salma-dot" hidden></span></button>' +
+        '<button class="salma-tab" role="tab" id="salmaTabNotes" aria-selected="false" aria-controls="salmaNotes">التنبيهات <span class="salma-dot" hidden></span></button>' +
       '</div>' +
       '<div class="salma-body">' +
         '<div class="salma-chat" id="salmaChat" role="tabpanel" aria-labelledby="salmaTabChat"></div>' +
