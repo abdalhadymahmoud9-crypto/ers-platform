@@ -118,6 +118,13 @@ VIEWS.settings = () => {
         $('#pwCur').value = ''; $('#pwNew').value = ''; $('#pwNew2').value = '';
         pmsg.textContent = 'اتغيّر';
         toast('الباسورد اتغيّر');
+        /* الباسورد المؤقت خلص — البانر لازم يختفي فورًا */
+        if (AUTH.user()) {
+          const nu = Object.assign({}, AUTH.user(), { must_change_pw: false });
+          AUTH.set(AUTH.token(), nu);
+          save('user');
+          render();
+        }
       };
 
       if (typeof mountGoogleButton === 'function' && !u.google) {
