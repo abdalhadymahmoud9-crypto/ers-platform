@@ -623,7 +623,7 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
 .footer-links a {white-space: nowrap}
 .footer-contact {display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); font-size: var(--t-sm); min-width: 0}
 .footer-contact-label {font-weight: 800; color: var(--ink); white-space: nowrap}
-.footer-num {direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-size: var(--t-xs); color: var(--ink-2)}
+.footer-num {direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-size: var(--t-xs); color: var(--ink-2); text-align: right}
 .footer-wa {white-space: nowrap; color: var(--primary-ink); font-weight: 800}
 .footer-wa.is-placeholder {color: var(--ink-3); font-weight: 700}
 .footer-bottom {display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); border-top: 1px solid var(--line); padding-top: var(--s-3); min-width: 0}
@@ -695,6 +695,6 @@ p, .lead, .section-sub, .empty-sub { max-width: var(--prose); }
 .footer-num {flex: 0 1 auto}
 @media (max-width: 460px) {
   .footer-contact {gap: 4px 10px}
-  .footer-num {flex: 1 0 100%}
+  .footer-num {flex: 0 1 auto}
   .footer-contact-label {flex: 0 0 auto}
 }
