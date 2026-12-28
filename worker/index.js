@@ -22,7 +22,7 @@ function allowedOrigin(origin) {
     return origin;
   return ALLOWED_ORIGINS[0];
 }
-var SCHEMA_SQL = "-- bug platform \u2014 D1 schema\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS users (\n  id          TEXT PRIMARY KEY,\n  phone       TEXT NOT NULL UNIQUE,          -- E.164, e.g. +201099058532\n  name        TEXT NOT NULL DEFAULT '',\n  role        TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('admin','teacher','student')),\n  pw_hash     TEXT,                           -- PBKDF2-SHA256, base64\n  pw_salt     TEXT,\n  pw_iter     INTEGER,\n  email       TEXT,\n  google_sub  TEXT,\n  profile     TEXT,\n  profile_complete INTEGER NOT NULL DEFAULT 0,\n  created_at  TEXT NOT NULL,\n  last_login  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS sessions (\n  token_hash  TEXT PRIMARY KEY,               -- sha256(token)\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  created_at  TEXT NOT NULL,\n  expires_at  TEXT NOT NULL,\n  ua          TEXT\n);\nCREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);\n\nCREATE TABLE IF NOT EXISTS login_attempts (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  phone       TEXT NOT NULL,\n  ip          TEXT NOT NULL DEFAULT '',\n  ok          INTEGER NOT NULL DEFAULT 0,\n  ts          TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_attempts_phone_ts ON login_attempts(phone, ts);\n\nCREATE TABLE IF NOT EXISTS codes (\n  code        TEXT PRIMARY KEY,\n  type        TEXT NOT NULL DEFAULT '\u0639\u0627\u062F\u064A',\n  days        INTEGER NOT NULL DEFAULT 0,\n  note        TEXT NOT NULL DEFAULT '',\n  used        INTEGER NOT NULL DEFAULT 0,\n  used_by     TEXT,\n  used_at     TEXT,\n  created_at  TEXT NOT NULL,\n  created_by  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS activations (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  code        TEXT NOT NULL,\n  type        TEXT NOT NULL,\n  days        INTEGER NOT NULL DEFAULT 0,\n  activated_at TEXT NOT NULL,\n  expires_at  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS progress (\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  lesson_key  TEXT NOT NULL,\n  done_at     TEXT NOT NULL,\n  PRIMARY KEY (user_id, lesson_key)\n);\n\nCREATE TABLE IF NOT EXISTS notes (\n  id          TEXT PRIMARY KEY,\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  title       TEXT NOT NULL DEFAULT '',\n  tag         TEXT NOT NULL DEFAULT '',\n  body        TEXT NOT NULL DEFAULT '',\n  created_at  TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_notes_user ON notes(user_id);\n\nCREATE TABLE IF NOT EXISTS settings (\n  key         TEXT PRIMARY KEY,\n  value       TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS lesson_edits (\n  course_id   TEXT NOT NULL,\n  lesson_id   TEXT NOT NULL,\n  title       TEXT,\n  dur         TEXT,\n  description TEXT,\n  updated_at  TEXT NOT NULL,\n  updated_by  TEXT,\n  PRIMARY KEY (course_id, lesson_id)\n);\n\nCREATE TABLE IF NOT EXISTS lessons (\n  course_id   TEXT NOT NULL,\n  lesson_id   TEXT NOT NULL,\n  unit_id     TEXT NOT NULL DEFAULT 'u1',\n  title       TEXT NOT NULL DEFAULT '',\n  dur         TEXT NOT NULL DEFAULT '',\n  summary     TEXT NOT NULL DEFAULT '',\n  body        TEXT NOT NULL DEFAULT '',\n  code        TEXT NOT NULL DEFAULT '',\n  homework    TEXT NOT NULL DEFAULT '',\n  video       TEXT NOT NULL DEFAULT '',\n  position    INTEGER NOT NULL DEFAULT 0,\n  published   INTEGER NOT NULL DEFAULT 1,\n  created_at  TEXT NOT NULL,\n  updated_at  TEXT NOT NULL,\n  updated_by  TEXT,\n  PRIMARY KEY (course_id, lesson_id)\n);\nCREATE INDEX IF NOT EXISTS idx_lessons_course ON lessons(course_id, position);\n\nINSERT OR IGNORE INTO settings(key, value) VALUES\n  ('site_name', 'E.RS'),\n  ('support_email', 'abdalhadymahmoud9@gmail.com'),\n  ('support_phone', '+201099058532'),\n  ('notify_on_publish', '1');\n";
+var SCHEMA_SQL = "-- bug platform \u2014 D1 schema\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS users (\n  id          TEXT PRIMARY KEY,\n  phone       TEXT NOT NULL UNIQUE,          -- E.164, e.g. +201099058532\n  name        TEXT NOT NULL DEFAULT '',\n  role        TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('admin','teacher','student')),\n  pw_hash     TEXT,                           -- PBKDF2-SHA256, base64\n  pw_salt     TEXT,\n  pw_iter     INTEGER,\n  email       TEXT,\n  google_sub  TEXT,\n  profile     TEXT,\n  profile_complete INTEGER NOT NULL DEFAULT 0,\n  created_at  TEXT NOT NULL,\n  last_login  TEXT,\n  google_exempt INTEGER NOT NULL DEFAULT 0\n);\n\nCREATE TABLE IF NOT EXISTS sessions (\n  token_hash  TEXT PRIMARY KEY,               -- sha256(token)\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  created_at  TEXT NOT NULL,\n  expires_at  TEXT NOT NULL,\n  ua          TEXT\n);\nCREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);\n\nCREATE TABLE IF NOT EXISTS login_attempts (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  phone       TEXT NOT NULL,\n  ip          TEXT NOT NULL DEFAULT '',\n  ok          INTEGER NOT NULL DEFAULT 0,\n  ts          TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_attempts_phone_ts ON login_attempts(phone, ts);\n\nCREATE TABLE IF NOT EXISTS codes (\n  code        TEXT PRIMARY KEY,\n  type        TEXT NOT NULL DEFAULT '\u0639\u0627\u062F\u064A',\n  days        INTEGER NOT NULL DEFAULT 0,\n  note        TEXT NOT NULL DEFAULT '',\n  used        INTEGER NOT NULL DEFAULT 0,\n  used_by     TEXT,\n  used_at     TEXT,\n  created_at  TEXT NOT NULL,\n  created_by  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS activations (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  code        TEXT NOT NULL,\n  type        TEXT NOT NULL,\n  days        INTEGER NOT NULL DEFAULT 0,\n  activated_at TEXT NOT NULL,\n  expires_at  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS progress (\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  lesson_key  TEXT NOT NULL,\n  done_at     TEXT NOT NULL,\n  PRIMARY KEY (user_id, lesson_key)\n);\n\nCREATE TABLE IF NOT EXISTS notes (\n  id          TEXT PRIMARY KEY,\n  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  title       TEXT NOT NULL DEFAULT '',\n  tag         TEXT NOT NULL DEFAULT '',\n  body        TEXT NOT NULL DEFAULT '',\n  created_at  TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS idx_notes_user ON notes(user_id);\n\nCREATE TABLE IF NOT EXISTS settings (\n  key         TEXT PRIMARY KEY,\n  value       TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS lesson_edits (\n  course_id   TEXT NOT NULL,\n  lesson_id   TEXT NOT NULL,\n  title       TEXT,\n  dur         TEXT,\n  description TEXT,\n  updated_at  TEXT NOT NULL,\n  updated_by  TEXT,\n  PRIMARY KEY (course_id, lesson_id)\n);\n\nCREATE TABLE IF NOT EXISTS lessons (\n  course_id   TEXT NOT NULL,\n  lesson_id   TEXT NOT NULL,\n  unit_id     TEXT NOT NULL DEFAULT 'u1',\n  title       TEXT NOT NULL DEFAULT '',\n  dur         TEXT NOT NULL DEFAULT '',\n  summary     TEXT NOT NULL DEFAULT '',\n  body        TEXT NOT NULL DEFAULT '',\n  code        TEXT NOT NULL DEFAULT '',\n  homework    TEXT NOT NULL DEFAULT '',\n  video       TEXT NOT NULL DEFAULT '',\n  position    INTEGER NOT NULL DEFAULT 0,\n  published   INTEGER NOT NULL DEFAULT 1,\n  created_at  TEXT NOT NULL,\n  updated_at  TEXT NOT NULL,\n  updated_by  TEXT,\n  PRIMARY KEY (course_id, lesson_id)\n);\nCREATE INDEX IF NOT EXISTS idx_lessons_course ON lessons(course_id, position);\n\nINSERT OR IGNORE INTO settings(key, value) VALUES\n  ('site_name', 'E.RS'),\n  ('support_email', 'abdalhadymahmoud9@gmail.com'),\n  ('support_phone', '+201099058532'),\n  ('notify_on_publish', '1');\n";
 var SESSION_DAYS = 30;
 var MAX_ATTEMPTS = 5;
 var ATTEMPT_WINDOW_MIN = 15;
@@ -161,7 +161,7 @@ async function currentUser(env, req) {
   const th = await sha256(m[1]);
   const row = await env.DB.prepare(
     `SELECT s.token_hash, s.expires_at, u.id, u.phone, u.name, u.role,
-            u.email, u.google_sub, u.profile, u.profile_complete, u.delete_requested_at, u.must_change_pw
+            u.email, u.google_sub, u.google_exempt, u.profile, u.profile_complete, u.delete_requested_at, u.must_change_pw
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ?`
   ).bind(th).first();
@@ -182,6 +182,7 @@ async function currentUser(env, req) {
     must_change_pw: !!row.must_change_pw,
     email: row.email || "",
     google_sub: row.google_sub || "",
+    google_exempt: !!row.google_exempt,
     delete_requested_at: row.delete_requested_at || ""
   };
 }
@@ -403,12 +404,12 @@ async function handle(req, env) {
     } catch (e) {
     }
     if (me.role === "student") profile = Object.assign({}, profile || {}, { track: STUDENT_TRACK });
-    return json({ user: { id: me.id, phone: me.phone, name: me.name, role: me.role, email: me.email || "", google: !!me.google_sub, profile, profile_complete: !!me.profile_complete, delete_requested_at: me.delete_requested_at || "", must_change_pw: !!me.must_change_pw } }, 200, origin);
+    return json({ user: { id: me.id, phone: me.phone, name: me.name, role: me.role, email: me.email || "", google: !!me.google_sub, google_exempt: !!me.google_exempt, profile, profile_complete: !!me.profile_complete, delete_requested_at: me.delete_requested_at || "", must_change_pw: !!me.must_change_pw } }, 200, origin);
   }
   if (!me)
     return json({ error: "\u0645\u0634 \u0645\u0633\u062C\u0644 \u062F\u062E\u0648\u0644" }, 401, origin);
   /* الربط بجوجل إجباري للطلبة: من غير ربط مفيش وصول غير لحسابه نفسه */
-  if (me.role === "student" && !me.google_sub) {
+  if (me.role === "student" && !me.google_sub && !me.google_exempt) {
     const unlinkedOk = ["/me", "/me/link-google", "/me/password", "/me/delete-request"];
     if (unlinkedOk.indexOf(path) < 0)
       return json({ error: "\u0644\u0627\u0632\u0645 \u062a\u0631\u0628\u0637 \u062d\u0633\u0627\u0628\u0643 \u0628\u062c\u0648\u062c\u0644 \u0627\u0644\u0623\u0648\u0644", need_google: true }, 403, origin);
@@ -484,6 +485,18 @@ async function handle(req, env) {
   }
   const isStaff = me.role === "admin" || me.role === "teacher";
   const isAdmin = me.role === "admin";
+  /* إعفاء طالب من ربط جوجل (للإدارة بس) */
+  if (path.indexOf("/students/") === 0 && path.slice(-14) === "/google-exempt" && method === "POST") {
+    if (!isAdmin)
+      return json({ error: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, origin);
+    const uid = decodeURIComponent(path.slice("/students/".length, -"/google-exempt".length));
+    if (!uid)
+      return json({ error: "\u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u0637\u0627\u0644\u0628 \u0645\u0637\u0644\u0648\u0628" }, 400, origin);
+    const b = await body(req);
+    const val = b && b.exempt ? 1 : 0;
+    await env.DB.prepare("UPDATE users SET google_exempt = ? WHERE id = ? AND role = 'student'").bind(val, uid).run();
+    return json({ ok: true, id: uid, google_exempt: !!val }, 200, origin);
+  }
   if (path.indexOf("/students/") === 0 && path.slice(-7) === "/delete" && method === "POST") {
     if (!isAdmin)
       return json({ error: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, origin);
@@ -725,7 +738,7 @@ async function handle(req, env) {
     if (!isStaff)
       return json({ error: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, origin);
     const r = await env.DB.prepare(
-      `SELECT u.id, u.phone, u.name, u.profile, u.profile_complete, u.created_at, u.last_login, u.delete_requested_at,
+      `SELECT u.id, u.phone, u.name, u.profile, u.profile_complete, u.created_at, u.last_login, u.delete_requested_at, u.google_sub, u.google_exempt,
               (SELECT COUNT(*) FROM progress p WHERE p.user_id = u.id) AS done
          FROM users u WHERE u.role = 'student' ORDER BY u.created_at DESC`
     ).all();
@@ -735,7 +748,7 @@ async function handle(req, env) {
         pr = x.profile ? JSON.parse(x.profile) : null;
       } catch (e) {
       }
-      return { id: x.id, name: x.name, phone: x.phone, done: x.done, created_at: x.created_at, last_login: x.last_login, profile: pr, delete_requested_at: x.delete_requested_at || "" };
+      return { id: x.id, name: x.name, phone: x.phone, done: x.done, created_at: x.created_at, last_login: x.last_login, profile: pr, delete_requested_at: x.delete_requested_at || "", google: !!x.google_sub, google_exempt: !!x.google_exempt };
     });
     return json({ students }, 200, origin);
   }

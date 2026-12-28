@@ -260,13 +260,13 @@ ST.students = () => {
   <div class="card" style="overflow:hidden"><div class="table-wrap"><table class="table"><thead><tr><th>الطالب</th><th>السنة</th><th>المحافظة</th><th>المدرسة</th><th>حصص خلّصها</th><th>آخر دخول</th><th></th></tr></thead>
   <tbody>${STUDENTS.map((st) => {
     const pr = st.profile || {};
-    return `<tr><td class="strong">${esc(st.name)}${st.delete_requested_at ? ' <span class="tag warn">طلب مسح</span>' : ''}</td>
+    return `<tr><td class="strong">${esc(st.name)}${st.delete_requested_at ? ' <span class="tag warn">طلب مسح</span>' : ''}${st.google_exempt ? ' <span class="tag warn">معفي من ربط جوجل</span>' : (st.google ? '' : ' <span class="tag">مش رابط جوجل</span>')}</td>
       <td>${esc(pr.year || '—')}</td>
       <td>${esc(pr.governorate || '—')}</td>
       <td>${esc(pr.school || '—')}</td>
       <td class="mono">${ar(st.done || 0)}</td>
       <td class="muted">${esc((st.last_login || st.created_at || '').slice(0, 10))}</td>
-      <td><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn btn-sm btn-soft" data-reset-student="${esc(st.id)}">باسورد مؤقت</button><button class="btn btn-sm btn-soft" data-del-student="${esc(st.id)}">مسح الحساب</button></div></td></tr>`;
+      <td><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn btn-sm btn-soft" data-reset-student="${esc(st.id)}">باسورد مؤقت</button><button class="btn btn-sm btn-soft" data-exempt-student="${esc(st.id)}" data-exempt="${st.google_exempt ? '1' : '0'}">${st.google_exempt ? 'شيل الإعفاء' : 'إعفاء من جوجل'}</button><button class="btn btn-sm btn-soft" data-del-student="${esc(st.id)}">مسح الحساب</button></div></td></tr>`;
   }).join('')}</tbody></table></div></div>`;
 };
 
@@ -463,6 +463,19 @@ function renderStaff() {
       <p class="small muted" style="margin:8px 0 12px">ابعت الباسورد ده لـ${esc(st.name || 'الطالب')} — هيتطلب منه يغيّره أول دخول.</p>
       <div class="card card-pad mono" style="font-size:22px;text-align:center;letter-spacing:2px" dir="ltr">${esc(r.temp_password)}</div>
       <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal()">تم</button>`);
+  });
+
+  $$('[data-exempt-student]').forEach((b) => b.onclick = async () => {
+    const id = b.dataset.exemptStudent;
+    const st = (STUDENTS || []).filter((x) => x.id === id)[0] || {};
+    const next = b.dataset.exempt === '1' ? false : true;
+    if (next && !confirm('إعفاء ' + (st.name || 'الطالب') + ' من ربط جوجل؟ هيدخل المنصة من غير ربط.')) return;
+    b.disabled = true;
+    const r = await api('/students/' + encodeURIComponent(id) + '/google-exempt', { body: { exempt: next } });
+    b.disabled = false;
+    if (r.error) { toast(r.error); return; }
+    toast(next ? 'اتعمله إعفاء من ربط جوجل' : 'الإعفاء اتشال');
+    STUDENTS = null; await loadStudents(); renderStaff();
   });
 
   $$('[data-del-student]').forEach((b) => b.onclick = async () => {

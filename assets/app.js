@@ -312,7 +312,7 @@ function render() {
   /* الربط بجوجل إجباري: الطالب اللي مش مربوط ميشوفش غير شاشة الربط والصفحات العامة */
   const U0 = (typeof AUTH !== 'undefined' && AUTH.user()) || null;
   const NO_GOOGLE_OK = ['home','courses','course','join','login','signup','terms','privacy','contact','search','library','grades','notfound','link-google'];
-  if (U0 && U0.role === 'student' && !U0.google && NO_GOOGLE_OK.indexOf(r.name) < 0) { location.replace('/link-google'); return; }
+  if (U0 && U0.role === 'student' && !U0.google && !U0.google_exempt && NO_GOOGLE_OK.indexOf(r.name) < 0) { location.replace('/link-google'); return; }
   state.route = r;
   setSeo(r);
   const view = VIEWS[r.name] || VIEWS.notfound;
