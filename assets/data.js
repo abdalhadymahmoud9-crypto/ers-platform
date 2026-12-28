@@ -6,8 +6,8 @@
 /* بيانات التواصل — مكان واحد بس. أي تغيير هنا بيظهر في صفحة «تواصل» والإعدادات والشروط والخصوصية. */
 const CONTACT = {
   email: 'abdalhadymahmoud9@gmail.com',
-  whatsapp: '+201554336448',
-  whatsappDisplay: '+20 155 433 6448'
+  whatsapp: '+201099058532',
+  whatsappDisplay: '+20 109 905 8532'
 };
 
 const ICON = {
