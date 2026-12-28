@@ -74,7 +74,7 @@ function headerHTML(active) {
       <a class="nav-mobile-only" href="/search">البحث</a>
       ${user
         ? `<a class="nav-mobile-only" href="/dashboard">حسابي</a>`
-        : `<a class="nav-mobile-only" href="/login">تسجيل الدخول</a><a class="nav-mobile-only" href="/signup">ابدأ مجانًا</a>`}
+        : `<a class="nav-mobile-only" href="/login">تسجيل الدخول</a><a class="nav-mobile-only" href="/signup">اعمل حساب</a>`}
     </div>
     <div class="nav-actions">
       <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع">${state.theme === 'dark' ? ICON.sun : ICON.moon}</button>
@@ -83,7 +83,7 @@ function headerHTML(active) {
         ? `<a class="btn btn-primary btn-login" href="/dashboard">حسابي</a>
            <button class="icon-btn" id="logoutBtn" aria-label="خروج">${ICON.logout}</button>`
         : `<a class="btn btn-outline btn-login" href="/login">تسجيل الدخول</a>
-           <a class="btn btn-primary btn-join" href="/signup">ابدأ مجانًا</a>`}
+           <a class="btn btn-primary btn-join" href="/signup">اعمل حساب</a>`}
       <button class="icon-btn nav-toggle" id="navToggle" aria-label="القائمة">${ICON.menu}</button>
     </div>
   </nav></div></header>`;
@@ -166,7 +166,7 @@ function courseCard(c) {
       <h3>${esc(c.title)}</h3>
       <p>${esc(c.desc)}</p>
       ${done ? `<div class="progress-row"><div class="progress"><span style="width:${done}%"></span></div><span class="pct">${ar(done)}٪</span></div>` : ''}
-      <div class="course-meta"><span>${esc(c.grade)} • ${esc(c.term)}</span><span>${c.price ? ar(c.price) + ' ج.م' : 'مجاني'}</span></div>
+      <div class="course-meta"><span>${esc(c.grade)} • ${esc(c.term)}</span><span>الاشتراك والأسعار عند التواصل</span></div>
     </div>
     <a class="btn ${c.type === 'مباشر' ? 'btn-outline' : 'btn-primary'}" href="/course/${c.id}">${c.type === 'مباشر' ? 'اعرف أكتر' : 'الدخول للكورس'}</a>
   </article>`;

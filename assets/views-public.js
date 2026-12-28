@@ -62,9 +62,9 @@ grade = <span class="s">"أولى بكالوريا"</span>
       <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--surface-2)">
         <div>
           <h2>جاهز تبدأ أول سطر كود؟</h2>
-          <p class="small muted" style="margin-top:8px">سجّل حسابك مجانًا، وابدأ أول حصة في المسار المناسب ليك.</p>
+          <p class="small muted" style="margin-top:8px">سجّل حسابك، وابدأ أول حصة في المسار المناسب ليك.</p>
         </div>
-        <div class="row cta-row"><a class="btn btn-outline" href="/courses">شوف الكورسات</a><a class="btn btn-primary" href="/signup">ابدأ مجانًا دلوقتي</a></div>
+        <div class="row cta-row"><a class="btn btn-outline" href="/courses">شوف الكورسات</a><a class="btn btn-primary" href="/signup">اعمل حساب دلوقتي</a></div>
       </div>
     </div></section>`,
     after() {
@@ -247,9 +247,9 @@ VIEWS.course = ([id]) => {
         </div>
 
         <aside class="card card-pad course-aside">
-          <div class="tiny muted">سعر الكورس</div>
-          <div style="font-size:30px;font-weight:800;color:var(--primary)">${c.price ? ar(c.price) + ' ج.م' : 'مجاني'}</div>
-          <div class="tiny muted" style="margin-bottom:16px">${c.price ? 'فترة محدودة' : 'مجاني بالكامل للطلبة'}</div>
+          <div class="tiny muted">الاشتراك والأسعار</div>
+          <div style="font-size:24px;font-weight:800;color:var(--primary)">تواصل معانا</div>
+          <div class="tiny muted" style="margin-bottom:16px">الأسعار بتتحدد من إدارة المنصة، والتفاصيل من صفحة التواصل</div>
           <div class="divider"></div>
           <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px">
             <li class="row" style="gap:8px"><span class="accent">${ICON.check}</span>${ar(lessons.length)} حصة فيديو مسجّلة</li>
@@ -257,7 +257,7 @@ VIEWS.course = ([id]) => {
             <li class="row" style="gap:8px"><span class="accent">${ICON.check}</span>تمارين وامتحانات بعد كل وحدة</li>
             <li class="row" style="gap:8px"><span class="accent">${ICON.check}</span>متابعة مباشرة من المدرس</li>
           </ul>
-          ${lessons.length ? `<a class="btn btn-primary btn-block" style="margin-top:16px" href="/lesson/${c.id}/${lessons[0].id}">ابدأ الكورس ${c.price ? '' : 'مجانًا'}</a>` : `<div class="btn btn-soft btn-block" style="margin-top:16px;opacity:.75;cursor:default">الدروس هتتنزّل قريب</div>`}
+          ${lessons.length ? `<a class="btn btn-primary btn-block" style="margin-top:16px" href="/lesson/${c.id}/${lessons[0].id}">ابدأ الكورس</a>` : `<div class="btn btn-soft btn-block" style="margin-top:16px;opacity:.75;cursor:default">الدروس هتتنزّل قريب</div>`}
           <button class="btn btn-soft btn-block" style="margin-top:8px" id="shareBtn">شارك الكورس</button>
         </aside>
       </div>
