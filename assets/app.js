@@ -304,7 +304,7 @@ function render() {
   }
   if (['teacher', 'admin', 'school'].indexOf(r.name) > -1) { location.replace('/staff/'); return; }
   /* كل صفحات الطالب محتاجة جلسة — أي حد مش مسجل يتحوّل على الدخول */
-  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground','settings','link-google'];
+  const NEEDS_AUTH = ['welcome','dashboard','my-courses','results','community','messages','store','bookings','downloads','activate','notes','invoices','playground','settings','link-google','lesson'];
   if (NEEDS_AUTH.indexOf(r.name) > -1 && !(typeof AUTH !== 'undefined' && AUTH.token())) {
     location.replace('/login?next=' + encodeURIComponent('/' + r.name));
     return;

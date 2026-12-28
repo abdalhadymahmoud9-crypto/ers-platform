@@ -7,7 +7,6 @@ var ALLOWED_ORIGINS = [
   "https://e-rs.web.app",
   "https://ers-academy.pages.dev",
   "https://bugacademy.pages.dev",
-  "https://bug-1vi.pages.dev",
   "http://localhost:8000",
   "http://127.0.0.1:8000"
 ];
@@ -383,18 +382,6 @@ async function handle(req, env) {
     return json({ ok: true }, 200, origin);
   }
   const me = await currentUser(env, req);
-  if (path === "/lessons" && method === "GET") {
-    const courseId = url.searchParams.get("course") || "";
-    const wantAll = url.searchParams.get("all") === "1" && !!me && (me.role === "admin" || me.role === "teacher");
-    const where = [];
-    const args = [];
-    if (courseId) { where.push("course_id = ?"); args.push(courseId); }
-    if (!wantAll) where.push("published = 1");
-    let sql = "SELECT * FROM lessons" + (where.length ? " WHERE " + where.join(" AND ") : "");
-    sql += " ORDER BY course_id, position, created_at";
-    const r = await env.DB.prepare(sql).bind(...args).all();
-    return json({ lessons: (r.results || []).map(lessonOut) }, 200, origin);
-  }
   if (path === "/me" && method === "GET") {
     if (!me)
       return json({ error: "\u0645\u0634 \u0645\u0633\u062C\u0644 \u062F\u062E\u0648\u0644" }, 401, origin);
@@ -413,6 +400,18 @@ async function handle(req, env) {
     const unlinkedOk = ["/me", "/me/link-google", "/me/password", "/me/delete-request"];
     if (unlinkedOk.indexOf(path) < 0)
       return json({ error: "\u0644\u0627\u0632\u0645 \u062a\u0631\u0628\u0637 \u062d\u0633\u0627\u0628\u0643 \u0628\u062c\u0648\u062c\u0644 \u0627\u0644\u0623\u0648\u0644", need_google: true }, 403, origin);
+  }
+  if (path === "/lessons" && method === "GET") {
+    const courseId = url.searchParams.get("course") || "";
+    const wantAll = url.searchParams.get("all") === "1" && !!me && (me.role === "admin" || me.role === "teacher");
+    const where = [];
+    const args = [];
+    if (courseId) { where.push("course_id = ?"); args.push(courseId); }
+    if (!wantAll) where.push("published = 1");
+    let sql = "SELECT * FROM lessons" + (where.length ? " WHERE " + where.join(" AND ") : "");
+    sql += " ORDER BY course_id, position, created_at";
+    const r = await env.DB.prepare(sql).bind(...args).all();
+    return json({ lessons: (r.results || []).map(lessonOut) }, 200, origin);
   }
   if (path === "/me/link-google" && method === "POST") {
     const b = await body(req);
