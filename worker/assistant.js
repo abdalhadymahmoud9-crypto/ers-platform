@@ -192,7 +192,7 @@ async function callGemini(env, system, contents) {
 var ORDER = ["gemini", "workers-ai", "groq", "openrouter", "cerebras", "mistral", "aihorde"];
 
 /* سقف يومي محافظ لكل مزوّد عشان نفضل جوه الطبقة المجانية (بيتصفّر ٠٠:٠٠ UTC) */
-var PROVIDER_CAP = { gemini: 400, "workers-ai": 600, groq: 400, openrouter: 40, cerebras: 400, mistral: 200, aihorde: 60 };
+var PROVIDER_CAP = { gemini: 400, "workers-ai": 600, groq: 90, openrouter: 40, cerebras: 400, mistral: 200, aihorde: 60 };
 
 function providerReady(env, id) {
   if (id === "gemini") return !!env.GEMINI_KEY;
