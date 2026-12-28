@@ -408,8 +408,8 @@ VIEWS.contact = () => ({
     if (btns.length) {
       box.innerHTML = btns.join('');
       if (body) body.innerHTML = 'لو مش قادر تدخل على حسابك، كلّمنا على:'
-        + `<br><span class="mono" dir="ltr">${esc(CONTACT.email)}</span>`
-        + ` · <span class="mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>`;
+        + `<br><span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap">${esc(CONTACT.email)}</span>`
+        + `<br><span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap">${esc(CONTACT.whatsappDisplay)}</span>`;
     }
   }
 });
