@@ -529,35 +529,6 @@ VIEWS.grades = () => {
 };
 
 /* ---------------- school dashboard ---------------- */
-VIEWS.school = () => ({
-  main: dashShell('school', `
-    <div class="row-between wrap-row" style="margin-bottom:16px">
-      <div><h1>داشبورد المدرسة</h1><p class="small muted">نظرة عامة على الطلبة والمدرسين والاشتراكات.</p></div>
-      <button class="btn btn-outline" onclick="toast('التقرير بيتبني… هيتحمّل PDF')">${ICON.download} تقرير الشهر</button>
-    </div>
-    <div class="grid grid-4">
-      <div class="stat"><div class="label">الطلبة</div><div class="value">${ar(typeof STAFF_STUDENTS !== 'undefined' ? STAFF_STUDENTS.length : 0)}</div></div>
-      <div class="stat"><div class="label">المدرسين</div><div class="value">${ar(TEACHERS.length)}</div></div>
-      <div class="stat"><div class="label">الصفوف</div><div class="value">${ar(GRADES.length)}</div></div>
-      <div class="stat"><div class="label">الكورسات</div><div class="value">${ar(COURSES.length)}</div></div>
-    </div>
-
-    <div class="card" style="margin-top:16px;overflow:hidden">
-      <div style="padding:16px 16px 4px"><h3>الصفوف ونسبة التقدم</h3></div>
-      <div class="table-wrap"><table class="table"><thead><tr><th>الصف</th><th>الطلبة</th><th>الكورسات</th><th style="width:40%">التقدم</th></tr></thead>
-        <tbody>${GRADES.map((g) => `<tr><td class="strong">${esc(g.name)}</td><td>${ar(g.students)}</td><td>${ar(g.courses)}</td>
-          <td><div class="progress-row"><div class="progress"><span style="width:${g.progress}%"></span></div><span class="pct">${ar(g.progress)}٪</span></div></td></tr>`).join('')}</tbody>
-      </table></div>
-    </div>
-
-    <div class="card card-pad" style="margin-top:16px">
-      <h3 style="margin-bottom:8px">أحدث الاشتراكات</h3>
-      ${[['سلمى محمود', 'أساسيات البرمجة', 'منذ ساعة', '١٤٠ ج.م'], ['يوسف عادل', 'بايثون للمبتدئين', 'منذ ٣ ساعات', '١٢٠ ج.م'], ['عمر حسن', 'باقة الطالب المتكاملة', 'أمس', '٣٩٠ ج.م']].map(([n, c, w, p]) => `<div class="list-row"><div class="avatar">${esc(n[0])}</div><div style="flex:1"><div style="font-weight:700">${esc(n)}</div><div class="tiny muted">${esc(c)} • ${esc(w)}</div></div><span class="tag ok">${esc(p)}</span></div>`).join('')}
-    </div>
-  `),
-  after: () => {}
-});
-
 /* ---------------- staff panels (teacher + admin) ---------------- */
 const TCH = TEACHERS[0];
 const TCH_COURSES = COURSES.filter((c) => c.teacher === TCH.name);
@@ -608,10 +579,10 @@ function tchOverview() {
       <div class="stat"><div class="label">متوسط التقييم</div><div class="value">${ar(4.9)}</div></div>
     </div>
     <div class="grid grid-2" style="margin-top:16px">
-      ${quickCard('#/teacher/courses', 'book', 'كورساتي', ar(TCH_COURSES.length) + ' كورس تحت إشرافك')}
-      ${quickCard('#/teacher/lessons', 'video', 'الحصص', 'تعديل وترتيب حصص الكورسات')}
-      ${quickCard('#/teacher/students', 'users', 'طلابي', ar(TCH_STUDENTS.length) + ' طالب في قوائمك')}
-      ${quickCard('#/teacher/results', 'chart', 'النتايج', 'درجات الاختبارات والامتحانات')}
+      ${quickCard('/staff/#/courses', 'book', 'كورساتي', ar(TCH_COURSES.length) + ' كورس تحت إشرافك')}
+      ${quickCard('/staff/#/lessons', 'video', 'الحصص', 'تعديل وترتيب حصص الكورسات')}
+      ${quickCard('/staff/#/students', 'users', 'طلابي', ar(TCH_STUDENTS.length) + ' طالب في قوائمك')}
+      ${quickCard('/staff/#/results', 'chart', 'النتايج', 'درجات الاختبارات والامتحانات')}
     </div>
     <div class="card" style="margin-top:16px;overflow:hidden">
       <div style="padding:16px 16px 4px"><h3>آخر الحصص</h3></div>
@@ -697,12 +668,12 @@ function tchNewLesson() {
 }
 
 function tchStudents() {
-  return `${panelHead('طلابي', ar(TCH_STUDENTS.length) + ' طالب متسجل في كورساتك.', `<a class="btn btn-outline" href="/teacher/results">${ICON.chart} النتايج</a>`)}
+  return `${panelHead('طلابي', ar(TCH_STUDENTS.length) + ' طالب متسجل في كورساتك.', `<a class="btn btn-outline" href="/staff/#/results">${ICON.chart} النتايج</a>`)}
     ${panelTabs('teacher', 'students')}
     <div class="card" style="overflow:hidden"><div class="table-wrap"><table class="table"><thead><tr><th>الطالب</th><th>الصف</th><th>التقدم</th><th>آخر نشاط</th><th></th></tr></thead>
     <tbody>${TCH_STUDENTS.map(([n, g, p, w]) => `<tr><td class="strong">${esc(n)}</td><td>${esc(g)}</td>
       <td><div class="progress-row" style="max-width:160px"><div class="progress"><span style="width:${p}%"></span></div><span class="pct">${ar(p)}٪</span></div></td>
-      <td class="muted">${esc(w)}</td><td><a class="btn btn-sm btn-soft" href="/teacher/results">النتايج</a></td></tr>`).join('')}</tbody></table></div></div>`;
+      <td class="muted">${esc(w)}</td><td><a class="btn btn-sm btn-soft" href="/staff/#/results">النتايج</a></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 function tchResults() {
@@ -713,48 +684,6 @@ function tchResults() {
       <td><div class="progress-row" style="max-width:160px"><div class="progress"><span style="width:${s}%"></span></div><span class="pct">${ar(s)}٪</span></div></td>
       <td><span class="tag ${s >= 85 ? 'ok' : s >= 60 ? 'pink' : 'warn'}">${esc(g)}</span></td></tr>`).join('')}</tbody></table></div></div>`;
 }
-
-VIEWS.teacher = (params) => {
-  const sub = params[0] || 'overview';
-  let body;
-  if (sub === 'lesson') body = tchLessonEditor(params);
-  else if (sub === 'new') body = tchNewLesson();
-  else if (sub === 'courses') body = tchCourses();
-  else if (sub === 'lessons') body = tchLessons();
-  else if (sub === 'students') body = tchStudents();
-  else if (sub === 'results') body = tchResults();
-  else body = tchOverview();
-  return {
-    main: dashShell('teacher', body),
-    after: () => {
-      const save = $('#lesSave');
-      if (save) {
-        save.onclick = () => {
-          const edits = LS.get('lessonEdits', {});
-          const key = (params[1] || COURSES[0].id) + ':' + (params[2] || '');
-          edits[key] = { title: $('#lesTitle').value.trim(), dur: $('#lesDur').value.trim(), desc: $('#lesDesc').value.trim() };
-          LS.set('lessonEdits', edits);
-          toast('تم حفظ تعديلات الحصة');
-        };
-      }
-      const reset = $('#lesReset');
-      if (reset) reset.onclick = () => {
-        const edits = LS.get('lessonEdits', {});
-        delete edits[(params[1] || COURSES[0].id) + ':' + (params[2] || '')];
-        LS.set('lessonEdits', edits);
-        toast('رجعت الحصة للأصل');
-        render();
-      };
-      const nl = $('#nlSave');
-      if (nl) nl.onclick = () => {
-        if (!$('#nlTitle').value.trim()) { toast('اكتب عنوان الحصة الأول'); return; }
-        toast('تم حفظ الحصة — ظهرت في قائمة الحصص');
-        go('#/teacher/lessons');
-      };
-    }
-  };
-};
-
 /* ---- admin ---- */
 const ADMIN_USERS = [
   ['رحمة سامح', 'مدرس', '—', 'نشط'], ['أحمد سالم', 'مدرس', '—', 'نشط'], ['مريم فتحي', 'مدرس', '—', 'نشط'],
@@ -840,53 +769,3 @@ function admSettings() {
       <button class="btn btn-primary" id="stSave">حفظ الإعدادات</button>
     </div>`;
 }
-
-VIEWS.admin = (params) => {
-  const sub = params[0] || 'overview';
-  let body;
-  if (sub === 'students') body = admStudents();
-  else if (sub === 'teachers') body = admTeachers();
-  else if (sub === 'payments') body = admPayments();
-  else if (sub === 'codes') body = admCodes();
-  else if (sub === 'settings') body = admSettings();
-  else body = admOverview();
-  return {
-    main: dashShell('admin', body),
-    after: () => {
-      $$('[data-user]').forEach((b) => b.onclick = () => {
-        const on = b.dataset.state === 'نشط';
-        openModal(`<h3 style="margin-bottom:8px">${esc(b.dataset.name)}</h3>
-          <p class="small muted" style="margin-bottom:16px">الدور: طالب • الحالة الحالية: ${esc(b.dataset.state)}</p>
-          <div class="row" style="gap:8px;flex-wrap:wrap">
-            <button class="btn btn-primary" data-do="${on ? 'إيقاف' : 'تفعيل'}">${on ? 'إيقاف الحساب' : 'تفعيل الحساب'}</button>
-            <button class="btn btn-soft" onclick="closeModal()">إلغاء</button>
-          </div>`);
-        $$('[data-do]').forEach((x) => x.onclick = () => {
-          b.dataset.state = x.dataset.do === 'إيقاف' ? 'موقوف' : 'نشط';
-          b.textContent = 'تعديل';
-          closeModal();
-          toast('تم تحديث حالة ' + b.dataset.name);
-          render();
-        });
-      });
-      const gen = $('#genCodes');
-      if (gen) gen.onclick = () => {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        const list = [];
-        for (let i = 0; i < 10; i++) {
-          let s = '';
-          for (let k = 0; k < 8; k++) s += chars[Math.floor(Math.random() * chars.length)];
-          list.push('BUG-' + s);
-        }
-        LS.set('genCodes', list);
-        toast('اتولّدت ١٠ أكواد');
-        render();
-      };
-      const st = $('#stSave');
-      if (st) st.onclick = () => {
-        LS.set('settings', { name: $('#stName').value.trim(), email: $('#stEmail').value.trim(), phone: $('#stPhone').value.trim(), notify: $('#stNotify').checked });
-        toast('تم حفظ الإعدادات');
-      };
-    }
-  };
-};
