@@ -286,6 +286,8 @@ const VIEWS = {};
 
 function normalizeLinks(root) {
   if (!root) return;
+  /* لوحة التحكم بتشتغل بالـhash بتاعها — ممنوع نلمس لينكاتها */
+  if (document.body && document.body.dataset.app === 'staff') return;
   root.querySelectorAll('a[href^="#/"]').forEach(function (a) {
     a.setAttribute('href', a.getAttribute('href').replace(/^#\//, '/'));
   });
