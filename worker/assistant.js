@@ -253,7 +253,8 @@ async function openaiChat(url, key, model, system, contents, extraHeaders, ms) {
     return { ok: false, error: String(msg).slice(0, 160), status: r.status };
   }
   var ch = (data.choices || [])[0] || {};
-  var text = String((ch.message && ch.message.content) || "").trim();
+  var msg = ch.message || {};
+  var text = String(msg.content || ch.text || msg.reasoning_content || msg.reasoning || "").trim();
   if (!text) return { ok: false, error: "empty" };
   return { ok: true, text: text, model: model };
 }
@@ -296,7 +297,7 @@ async function callGroq(env, system, contents) {
 
 async function callOpenRouter(env, system, contents) {
   /* موديلات :free المتاحة على OpenRouter في ٢٠٢٦ */
-  var models = ["z-ai/glm-5.3:free", "nvidia/nemotron-3.5-lightning:free", "liquid/lfm-3-1.7b:free"];
+  var models = ["liquid/lfm-3-1.7b:free", "recursive/flint-v1.1:free", "z-ai/glm-5.3:free"];
   var last = { ok: false, error: "fail" };
   for (var i = 0; i < models.length; i++) {
     last = await openaiChat(
