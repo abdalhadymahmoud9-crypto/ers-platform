@@ -360,7 +360,7 @@ VIEWS.terms = () => ({
         ['٤. الدفع والاسترجاع', 'الاشتراكات تُدفع مقدّمًا لكل ترم. يمكن طلب استرجاع كامل خلال ٧ أيام من الدفع لو لم تشاهد أكثر من حصتين.'],
         ['٥. التعديلات على الخدمة', 'قد نضيف أو نعدّل ميزات المنصة أو مواعيد البث. أي تغيير مؤثر بنبلّغ بيه الطلبة قبل تنفيذه.']
       ].map(([t, b]) => `<div style="padding:16px 0;border-bottom:1px solid var(--line-2)"><h3 style="margin-bottom:8px">${t}</h3><p class="small muted">${b}</p></div>`).join('')}
-      <p class="form-note" style="margin-top:16px">لو عندك سؤال عن الشروط، كلّمنا على <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a> أو واتساب <a href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener" dir="ltr">${esc(CONTACT.whatsappDisplay)}</a>.</p>
+      <p class="form-note" style="margin-top:16px">لو عندك سؤال عن الشروط، كلّم ${esc(CONTACT.supportLabel)} على واتساب أو تليجرام من صفحة «تواصل».</p>
     </div>
   </div></section>`
 });
@@ -370,48 +370,28 @@ VIEWS.terms = () => ({
 VIEWS.contact = () => ({
   main: `
   <section class="page-head"><div class="wrap">
-    <div class="crumbs"><a href="/">الرئيسية</a><span>/</span><span>تواصل معنا</span></div>
-    <h1>تواصل معنا</h1><p>عندك سؤال عن الكورسات أو الاشتراك، أو مشكلة في حسابك؟ إحنا هنا.</p>
+    <div class="crumbs"><a href="/">الرئيسية</a><span>/</span><span>الدعم</span></div>
+    <h1>الدعم الفني</h1><p>عندك سؤال عن الكورسات أو الاشتراك، أو مشكلة في حسابك؟ الدعم هو اللي بيرد عليك.</p>
   </div></section>
   <section class="section"><div class="wrap" style="max-width:860px">
-    <div class="grid grid-2" style="gap:14px">
+    <div class="grid grid-2" style="gap:12px">
       <div class="card card-pad">
-        <div class="row" style="gap:10px;align-items:center;color:var(--primary);font-weight:800">${ICON.bell} رسائل المنصة</div>
-        <p class="small muted" style="margin-top:8px">أسرع طريقة للوصول لنا لو عندك حساب. اكتب رسالتك من صفحة «الرسائل» والرد بيوصلك هناك.</p>
+        <div class="row" style="gap:12px;align-items:center;color:var(--primary);font-weight:800">${ICON.bell} رسائل المنصة</div>
+        <p class="small muted" style="margin-top:8px">أسرع طريقة لو عندك حساب. اكتب رسالتك من صفحة «الرسائل» والرد بيوصلك هناك.</p>
         <a class="btn btn-primary" style="margin-top:12px" href="/messages">افتح الرسائل</a>
       </div>
-      <div class="card card-pad" id="contactDirect">
-        <div class="row" style="gap:10px;align-items:center;color:var(--primary);font-weight:800">تواصل مباشر</div>
-        <p class="small muted" style="margin-top:8px" id="contactDirectBody">لو مش قادر تدخل على حسابك، اكتب لنا وهنرد عليك في أقرب وقت.</p>
-        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap" id="contactBtns"></div>
+      <div class="card card-pad">
+        <div class="row" style="gap:12px;align-items:center;color:var(--primary);font-weight:800">${SOCIAL.whatsapp} ${esc(CONTACT.supportLabel)}</div>
+        <p class="small muted" style="margin-top:8px">لو مش قادر تدخل على حسابك، كلّم الدعم على واتساب أو تليجرام. مش بنرد على إيميلات الطلبة.</p>
+        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${supportButtons()}</div>
+        <p class="tiny muted" style="margin-top:8px"><span class="mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span></p>
       </div>
     </div>
-    <div class="card card-pad" style="margin-top:14px">
+    <div class="card card-pad" style="margin-top:12px">
       <h3 style="margin-bottom:8px">قبل ما تبعت</h3>
       <p class="small muted">لو المشكلة في الدخول، اكتب رقم التليفون اللي مسجّل بيه. لو المشكلة في كود التفعيل، ابعته مع الرسالة. ولو سؤالك عن الكورس، اكتب اسم الكورس.</p>
     </div>
-  </div></section>`,
-  after: async () => {
-    const box = $('#contactBtns');
-    const body = $('#contactDirectBody');
-    if (!box) return;
-    let info = null;
-    try {
-      const r = await api('/public-info', { keepSession: true });
-      if (r && !r.error) info = r;
-    } catch (e) {}
-    const phone = String((info && info.contact_phone) || CONTACT.whatsapp).replace(/[^\d+]/g, '');
-    const email = String((info && info.contact_email) || CONTACT.email).trim();
-    const btns = [];
-    if (phone) btns.push(`<a class="btn btn-primary" href="https://wa.me/${phone.replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب</a>`);
-    if (email) btns.push(`<a class="btn btn-soft" href="mailto:${email}">إيميل</a>`);
-    if (btns.length) {
-      box.innerHTML = btns.join('');
-      if (body) body.innerHTML = 'لو مش قادر تدخل على حسابك، كلّمنا على:'
-        + `<br><span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap">${esc(CONTACT.email)}</span>`
-        + `<br><span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap">${esc(CONTACT.whatsappDisplay)}</span>`;
-    }
-  }
+  </div></section>`
 });
 
 /* ---------------- privacy ---------------- */
@@ -617,7 +597,7 @@ VIEWS['link-google'] = () => {
         <p class="small muted" style="margin:8px 0 18px">${u.name ? esc(u.name) + '، ' : ''}ربط جوجل خطوة إلزامية قبل ما تدخل الكورسات — بيأمّن حسابك وبيخليك تستعيده بسهولة. اضغط الزر واختار حساب جوجل بتاعك.</p>
         <div id="lgGoogle" style="display:flex;justify-content:center"></div>
         <p class="form-note" id="lgGoogleNote" style="display:none;margin-top:12px"></p>
-        <p class="tiny muted" style="margin-top:18px">مش قادر تربط؟ كلّم الدعم على <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a> أو واتساب <a href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener" dir="ltr">${esc(CONTACT.whatsappDisplay)}</a>.</p>
+        <p class="tiny muted" style="margin-top:18px">مش قادر تربط؟ كلّم الدعم على واتساب أو تليجرام من صفحة «تواصل».</p>
         <div style="margin-top:14px"><a href="/login" id="lgOut" class="small" style="color:var(--primary);font-weight:700">تسجيل الخروج</a></div>
       </div>
     </div></section>`,

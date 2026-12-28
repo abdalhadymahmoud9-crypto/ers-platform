@@ -115,10 +115,11 @@ function footerHTML() {
       <a href="/join">انضم لينا</a>
       <a href="/search">بحث</a>
       <a href="/dashboard">لوحة التحكم</a>
-      <a href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب <span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap;margin-inline-start:4px">${esc(CONTACT.whatsappDisplay)}</span></a>
+      <a href="https://wa.me/${CONTACT.whatsapp.replace(/[^\d+]/g, '').replace(/^\+/, '')}" target="_blank" rel="noopener">واتساب <span class="mono" dir="ltr" style="display:inline-block;white-space:nowrap;margin-inline-start:4px">${esc(CONTACT.whatsappDisplay)}</span></a>
+      ${CONTACT.telegram ? `<a href="https://t.me/${esc(String(CONTACT.telegram).replace(/^@/, ''))}" target="_blank" rel="noopener">تليجرام</a>` : ''}
     </div>
     <div class="footer-bottom">
-      <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦ — المهندسة رحمة سامح</span>
+      <span class="tiny muted">كل الحقوق محفوظة E.RS ٢٠٢٦</span>
       <a class="credit" href="https://abdalhady.vercel.app" target="_blank" rel="noopener">Designed &amp; built by <span class="credit-mark"><img class="wm-light" src="/assets/abdalhady-wordmark-light.svg" alt="Abdalhady" width="1024" height="256"><img class="wm-dark" src="/assets/abdalhady-wordmark-on-dark.svg" alt="Abdalhady" width="1024" height="256"></span></a>
     </div>
   </div></footer>`;

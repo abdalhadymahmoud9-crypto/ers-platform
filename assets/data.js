@@ -5,10 +5,39 @@
 
 /* بيانات التواصل — مكان واحد بس. أي تغيير هنا بيظهر في صفحة «تواصل» والإعدادات والشروط والخصوصية. */
 const CONTACT = {
-  email: 'abdalhadymahmoud9@gmail.com',
+  /* الدعم الفني = صاحب المنصة (عبدالهادي). رحمة مدرّسة الكورسات، مش جهة تواصل. */
+  supportLabel: 'الدعم الفني',
   whatsapp: '+201099058532',
-  whatsappDisplay: '+20 109 905 8532'
+  whatsappDisplay: '+20 109 905 8532',
+  /* تليجرام: الحساب مش متسجّل في المشروع. سايبه فاضي عن قصد —
+     ممنوع يتحط رقم أو يوزر مخترع. أول ما يوصل الهاندل بيتحط هنا بس. */
+  telegram: '',
+  telegramDisplay: '',
+  telegramPending: 'حساب التليجرام بيتظبط',
+  /* إيميل داخلي للإدارة فقط — مش وسيلة تواصل للطلبة */
+  adminEmail: 'abdalhadymahmoud9@gmail.com'
 };
+
+/* أيقونات التواصل بألوان المنصة (currentColor) مش بألوان واتساب/تليجرام الأصلية */
+const SOCIAL = {
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.6 7.3L3.5 20.5l1.6-4.3A8.4 8.4 0 1 1 20.5 11.6z"/><path d="M9 9.2c.2 2.4 2.4 4.6 4.9 4.9l1-1.2 1.7.8v1.4c0 .5-.4.9-.9.9-3.9-.2-6.9-3.2-7.1-7.1 0-.5.4-.9.9-.9h1.3l.8 1.7z"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5 2.9 11.2c-.7.3-.7 1.2.1 1.4l4.4 1.3 1.7 5.2c.2.6 1 .7 1.3.2l2.2-2.7 4.2 3.1c.5.4 1.2.1 1.4-.5L22.4 5.4c.2-.7-.6-1.3-1.4-.9z"/><path d="m7.4 13.9 9.9-6.4-6.6 7.9"/></svg>'
+};
+
+/* زرار تواصل جاهز: واتساب دايماً، وتليجرام لو الحساب متسجّل */
+function supportButtons(opts) {
+  const o = opts || {};
+  const wa = String(CONTACT.whatsapp || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+  const cls = o.cls || 'btn btn-primary';
+  const small = o.small ? ' btn-sm' : '';
+  let out = `<a class="${cls}${small}" href="https://wa.me/${wa}" target="_blank" rel="noopener">${SOCIAL.whatsapp}<span>واتساب</span></a>`;
+  if (CONTACT.telegram) {
+    out += `<a class="btn btn-outline${small}" href="https://t.me/${String(CONTACT.telegram).replace(/^@/, '')}" target="_blank" rel="noopener">${SOCIAL.telegram}<span>تليجرام</span></a>`;
+  } else {
+    out += `<span class="btn btn-outline${small} is-placeholder" aria-disabled="true" title="${esc(CONTACT.telegramPending)}">${SOCIAL.telegram}<span>تليجرام</span><span class="tag-soon">قريبًا</span></span>`;
+  }
+  return out;
+}
 
 const ICON = {
   code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg>',

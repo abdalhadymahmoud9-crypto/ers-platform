@@ -42,7 +42,7 @@ VIEWS.settings = () => {
           <label class="fld" style="flex:1;min-width:170px"><span>المدرسة</span><input class="input" id="stSchool" value="${esc(p.school || '')}"></label>
         </div>
         <label class="fld"><span>العنوان</span><input class="input" id="stAddress" value="${esc(p.address || '')}"></label>
-        <div class="row" style="gap:10px;align-items:center;margin-top:6px">
+        <div class="row" style="gap:12px;align-items:center;margin-top:6px">
           <button class="btn btn-primary" id="stSave">حفظ البيانات</button>
           <span class="small muted" id="stMsg"></span>
         </div>
@@ -56,7 +56,7 @@ VIEWS.settings = () => {
           <label class="fld" style="flex:1;min-width:170px"><span>الباسورد الجديد</span><input class="input" type="password" id="pwNew" autocomplete="new-password" placeholder="٨ حروف على الأقل"></label>
           <label class="fld" style="flex:1;min-width:170px"><span>تأكيد الباسورد الجديد</span><input class="input" type="password" id="pwNew2" autocomplete="new-password" placeholder="اكتبه تاني"></label>
         </div>
-        <div class="row" style="gap:10px;align-items:center;margin-top:6px">
+        <div class="row" style="gap:12px;align-items:center;margin-top:6px">
           <button class="btn btn-primary" id="pwSave">تغيير الباسورد</button>
           <span class="small muted" id="pwMsg"></span>
         </div>
@@ -73,8 +73,7 @@ VIEWS.settings = () => {
         <h3 style="margin-bottom:8px">محتاج مساعدة؟</h3>
         <p class="small muted">لو فيه مشكلة في حسابك أو في كود التفعيل، كلّمنا مباشرة:</p>
         <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
-          <a class="btn btn-soft" href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>
-          <a class="btn btn-soft" href="https://wa.me/${CONTACT.whatsapp.replace(/^\+/, '')}" target="_blank" rel="noopener" dir="ltr">واتساب ${esc(CONTACT.whatsappDisplay)}</a>
+          ${supportButtons({ cls: 'btn btn-soft' })}
         </div>
       </div>
 
@@ -166,7 +165,7 @@ VIEWS.dashboard = () => {
       </div>
 
       <div class="card card-pad" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)">${ICON.code}</div>
+        <div style="width:52px;height:52px;border-radius:12px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)">${ICON.code}</div>
         <div style="flex:1;min-width:200px">
           <div class="tiny muted">كمّل اللي بدأته</div>
           <div style="font-weight:800;font-size:18px">${esc(py.title)}</div>
@@ -247,7 +246,7 @@ VIEWS['my-courses'] = () => {
       </div>
 
       <div class="card card-pad" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px">
-        <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)">${ICON.play}</div>
+        <div style="width:52px;height:52px;border-radius:12px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)">${ICON.play}</div>
         <div style="flex:1;min-width:200px">
           <div class="tiny muted">كمّل مشاهدة</div>
           <div style="font-weight:800;font-size:18px">${esc(py.title)}</div>
