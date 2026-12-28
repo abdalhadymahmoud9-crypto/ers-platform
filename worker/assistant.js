@@ -189,7 +189,9 @@ async function callGemini(env, system, contents) {
 
 /* ---------- سلسلة المزوّدين المجانيين: Gemini → Workers AI → Groq → OpenRouter → Cerebras → Mistral → AI Horde ---------- */
 
-var ORDER = ["gemini", "workers-ai", "groq", "openrouter", "cerebras", "mistral", "aihorde"];
+/* OpenRouter اتشال من السلسلة: موديلاته المجانية بترجع إجابات مقطوعة أو ناقصة،
+   وده أسوأ من رسالة اعتذار صريحة. الكود سايبه لو رجعوا حطّوا موديل محترم. */
+var ORDER = ["gemini", "workers-ai", "groq", "cerebras", "mistral", "aihorde"];
 
 /* سقف يومي محافظ لكل مزوّد عشان نفضل جوه الطبقة المجانية (بيتصفّر ٠٠:٠٠ UTC) */
 var PROVIDER_CAP = { gemini: 400, "workers-ai": 600, groq: 90, openrouter: 40, cerebras: 400, mistral: 200, aihorde: 60 };
