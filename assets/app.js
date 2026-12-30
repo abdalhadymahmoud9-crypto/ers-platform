@@ -122,8 +122,8 @@ function footerHTML() {
     </nav>
     <div class="footer-contact">
       <span class="footer-contact-label">${esc(CONTACT.supportLabel)}</span>
-      <a class="footer-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>
-      <span class="footer-num mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>
+      ${wa ? `<a class="footer-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>
+      <span class="footer-num mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>` : `<a class="footer-wa" href="/contact">صفحة تواصل</a>`}
       ${CONTACT.telegram
         ? `<a class="footer-wa" href="https://t.me/${esc(String(CONTACT.telegram).replace(/^@/, ''))}" target="_blank" rel="noopener">تليجرام</a>`
         : `<span class="footer-wa is-placeholder" title="${esc(CONTACT.telegramPending)}">تليجرام · قريبًا</span>`}
@@ -539,9 +539,9 @@ const VP_ICON = {
 function wmIdentity() {
   const u = state.user || {};
   const name = (u.name || '').trim() || 'عبدالهادي';
-  /* the signed-in account's own phone wins; otherwise the academy's current number */
-  const phone = (u.phone || '').trim() || '+201099058532';
-  return name + ' · ' + phone;
+  /* the signed-in account's own phone only — مفيش رقم أكاديمية على الشاشة */
+  const phone = (u.phone || '').trim();
+  return phone ? name + ' · ' + phone : name;
 }
 function videoPlayer(opts) {
   const o = opts || {};

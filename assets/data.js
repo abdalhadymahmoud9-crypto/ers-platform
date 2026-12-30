@@ -7,8 +7,9 @@
 const CONTACT = {
   /* الدعم الفني = صاحب المنصة (عبدالهادي). رحمة مدرّسة الكورسات، مش جهة تواصل. */
   supportLabel: 'الدعم الفني',
-  whatsapp: '+201099058532',
-  whatsappDisplay: '+20 109 905 8532',
+  /* مفيش أرقام تليفونات على المنصة. التواصل من رسائل المنصة أو البريد الرسمي. */
+  whatsapp: '',
+  whatsappDisplay: '',
   /* تليجرام: الحساب مش متسجّل في المشروع. سايبه فاضي عن قصد —
      ممنوع يتحط رقم أو يوزر مخترع. أول ما يوصل الهاندل بيتحط هنا بس. */
   telegram: '',
@@ -24,13 +25,13 @@ const SOCIAL = {
   telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4.5 2.9 11.2c-.7.3-.7 1.2.1 1.4l4.4 1.3 1.7 5.2c.2.6 1 .7 1.3.2l2.2-2.7 4.2 3.1c.5.4 1.2.1 1.4-.5L22.4 5.4c.2-.7-.6-1.3-1.4-.9z"/><path d="m7.4 13.9 9.9-6.4-6.6 7.9"/></svg>'
 };
 
-/* زرار تواصل جاهز: واتساب دايماً، وتليجرام لو الحساب متسجّل */
+/* زرار تواصل جاهز: واتساب لو في رقم متسجّل، وتليجرام لو الحساب متسجّل */
 function supportButtons(opts) {
   const o = opts || {};
   const wa = String(CONTACT.whatsapp || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
   const cls = o.cls || 'btn btn-primary';
   const small = o.small ? ' btn-sm' : '';
-  let out = `<a class="${cls}${small}" href="https://wa.me/${wa}" target="_blank" rel="noopener">${SOCIAL.whatsapp}<span>واتساب</span></a>`;
+  let out = wa ? `<a class="${cls}${small}" href="https://wa.me/${wa}" target="_blank" rel="noopener">${SOCIAL.whatsapp}<span>واتساب</span></a>` : '';
   if (CONTACT.telegram) {
     out += `<a class="btn btn-outline${small}" href="https://t.me/${String(CONTACT.telegram).replace(/^@/, '')}" target="_blank" rel="noopener">${SOCIAL.telegram}<span>تليجرام</span></a>`;
   } else {

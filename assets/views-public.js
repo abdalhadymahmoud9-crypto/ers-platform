@@ -360,7 +360,7 @@ VIEWS.terms = () => ({
         ['٤. الدفع والاسترجاع', 'الاشتراكات تُدفع مقدّمًا لكل ترم. يمكن طلب استرجاع كامل خلال ٧ أيام من الدفع لو لم تشاهد أكثر من حصتين.'],
         ['٥. التعديلات على الخدمة', 'قد نضيف أو نعدّل ميزات المنصة أو مواعيد البث. أي تغيير مؤثر بنبلّغ بيه الطلبة قبل تنفيذه.']
       ].map(([t, b]) => `<div style="padding:16px 0;border-bottom:1px solid var(--line-2)"><h3 style="margin-bottom:8px">${t}</h3><p class="small muted">${b}</p></div>`).join('')}
-      <p class="form-note" style="margin-top:16px">لو عندك سؤال عن الشروط، كلّم ${esc(CONTACT.supportLabel)} على واتساب أو تليجرام من صفحة «تواصل».</p>
+      <p class="form-note" style="margin-top:16px">لو عندك سؤال عن الشروط، كلّم إدارة المنصة من صفحة «تواصل».</p>
     </div>
   </div></section>`
 });
@@ -381,10 +381,9 @@ VIEWS.contact = () => ({
         <a class="btn btn-primary" style="margin-top:12px" href="/messages">افتح الرسائل</a>
       </div>
       <div class="card card-pad">
-        <div class="row" style="gap:12px;align-items:center;color:var(--primary);font-weight:800">${SOCIAL.whatsapp} ${esc(CONTACT.supportLabel)}</div>
-        <p class="small muted" style="margin-top:8px">لو مش قادر تدخل على حسابك، كلّم الدعم على واتساب أو تليجرام. مش بنرد على إيميلات الطلبة.</p>
-        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${supportButtons()}</div>
-        <p class="tiny muted" style="margin-top:8px"><span class="mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span></p>
+        <div class="row" style="gap:12px;align-items:center;color:var(--primary);font-weight:800">${ICON.users} مش قادر تدخل على حسابك؟</div>
+        <p class="small muted" style="margin-top:8px">ابعت لإدارة المنصة على البريد الرسمي، واكتب فيه اسمك ورقم الموبايل اللي مسجّل بيه، وهنرد عليك في أقرب وقت.</p>
+        <a class="btn btn-primary" style="margin-top:12px" href="mailto:${esc(CONTACT.adminEmail)}" dir="ltr">${esc(CONTACT.adminEmail)}</a>
       </div>
     </div>
     <div class="card card-pad" style="margin-top:12px">
@@ -597,7 +596,7 @@ VIEWS['link-google'] = () => {
         <p class="small muted" style="margin:8px 0 18px">${u.name ? esc(u.name) + '، ' : ''}ربط جوجل خطوة إلزامية قبل ما تدخل الكورسات — بيأمّن حسابك وبيخليك تستعيده بسهولة. اضغط الزر واختار حساب جوجل بتاعك.</p>
         <div id="lgGoogle" style="display:flex;justify-content:center"></div>
         <p class="form-note" id="lgGoogleNote" style="display:none;margin-top:12px"></p>
-        <p class="tiny muted" style="margin-top:18px">مش قادر تربط؟ كلّم الدعم على واتساب أو تليجرام من صفحة «تواصل».</p>
+        <p class="tiny muted" style="margin-top:18px">مش قادر تربط؟ كلّم إدارة المنصة من صفحة «تواصل».</p>
         <div style="margin-top:14px"><a href="/login" id="lgOut" class="small" style="color:var(--primary);font-weight:700">تسجيل الخروج</a></div>
       </div>
     </div></section>`,
