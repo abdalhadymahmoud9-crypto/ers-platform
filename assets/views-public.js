@@ -381,9 +381,10 @@ VIEWS.contact = () => ({
         <a class="btn btn-primary" style="margin-top:12px" href="/messages">افتح الرسائل</a>
       </div>
       <div class="card card-pad">
-        <div class="row" style="gap:12px;align-items:center;color:var(--primary);font-weight:800">${ICON.users} مش قادر تدخل على حسابك؟</div>
-        <p class="small muted" style="margin-top:8px">ابعت لإدارة المنصة على البريد الرسمي، واكتب فيه اسمك ورقم الموبايل اللي مسجّل بيه، وهنرد عليك في أقرب وقت.</p>
-        <a class="btn btn-primary" style="margin-top:12px" href="mailto:${esc(CONTACT.adminEmail)}" dir="ltr">${esc(CONTACT.adminEmail)}</a>
+        <div class="row" style="gap:12px;align-items:center;color:var(--primary);font-weight:800">${SOCIAL.whatsapp} واتساب الدعم — إدارة المنصة</div>
+        <p class="small muted" style="margin-top:8px">لو مش قادر تدخل على حسابك، كلّم الدعم على واتساب واكتب اسمك ورقم الموبايل اللي مسجّل بيه.</p>
+        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${supportButtons()}</div>
+        <p class="tiny muted" style="margin-top:8px"><span class="mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span></p>
       </div>
     </div>
     <div class="card card-pad" style="margin-top:12px">

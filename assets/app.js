@@ -121,7 +121,7 @@ function footerHTML() {
       <a href="/dashboard">لوحة التحكم</a>
     </nav>
     <div class="footer-contact">
-      <span class="footer-contact-label">${esc(CONTACT.supportLabel)}</span>
+      <span class="footer-contact-label">واتساب الدعم</span>
       ${wa ? `<a class="footer-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>
       <span class="footer-num mono" dir="ltr">${esc(CONTACT.whatsappDisplay)}</span>` : `<a class="footer-wa" href="/contact">صفحة تواصل</a>`}
       ${CONTACT.telegram
